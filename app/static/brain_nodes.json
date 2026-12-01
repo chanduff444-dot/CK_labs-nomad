@@ -1,0 +1,22 @@
+{
+  "nodes": [
+    {"id":"hardware","name":"Hardware","c":"#38bdf8","p":[-1,0.5,0.15],"d":"Detects RAM, CPU cores and GPU, then picks a model tier"},
+    {"id":"loader","name":"Model loader","c":"#22d3ee","p":[-0.7,0.65,-0.1],"d":"Loads the GGUF model into memory"},
+    {"id":"router","name":"Task router","c":"#5b92ff","p":[-1,-0.1,0.2],"d":"Receives the request and chooses the path"},
+    {"id":"memory","name":"Memory","c":"#a3e635","p":[-0.45,-0.45,-0.2],"d":"Conversation history sent to the model"},
+    {"id":"embedder","name":"Embedder","c":"#2dd4bf","p":[-0.5,0.3,0.3],"d":"Turns text into vectors"},
+    {"id":"index","name":"Vector index","c":"#34d399","p":[-0.15,0.65,-0.3],"d":"Local index of your documents"},
+    {"id":"retriever","name":"Retriever","c":"#4ade80","p":[-0.05,0.45,0.35],"d":"Finds the best matching passages"},
+    {"id":"vault","name":"Survival vault","c":"#f87171","p":[0.1,-0.6,0.3],"d":"Offline emergency and first-aid knowledge"},
+    {"id":"translator","name":"Translator","c":"#f472b6","p":[0.6,0.55,0.2],"d":"Translation prompt for the chosen language"},
+    {"id":"llm","name":"Local LLM","c":"#a78bfa","p":[0.2,0,0],"d":"The model generating the answer","big":1},
+    {"id":"output","name":"Output","c":"#facc15","p":[1,0.1,0.2],"d":"Streams the answer to the screen"}
+  ],
+  "paths": {
+    "chat": ["router","memory","llm","output"],
+    "translate": ["router","translator","llm","output"],
+    "summarize": ["router","llm","output"],
+    "rag": ["router","embedder","index","retriever","llm","output"],
+    "survival": ["router","vault","llm","output"]
+  }
+}

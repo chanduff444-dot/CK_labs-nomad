@@ -1,0 +1,2708 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#121110">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/static/manifest.json">
+<link rel="icon" type="image/svg+xml" href="/static/logo-coral.svg">
+<title>Chandu AI Lab – Offline AI Assistant</title>
+<link rel="stylesheet" href="/static/leaflet.css">
+<style>
+/* =========================================================
+   DESIGN TOKENS & RESET
+   ========================================================= */
+:root {
+  --bg-main:       #181716;
+  --bg-sidebar:    #121110;
+  --bg-card:       #21201d;
+  --bg-input:      #262522;
+  --bg-hover:      #2c2a26;
+  --border:        #33312c;
+  --border-focus:  #4a4740;
+  --text-main:     #eae7e2;
+  --text-muted:    #a6a29a;
+  --text-faint:    #737069;
+  --coral:         #d97757;
+  --coral-hover:   #e2876a;
+  --coral-dim:     rgba(217, 119, 87, 0.15);
+  --green:         #4ade80;
+  --red:           #ef4444;
+  --amber:         #f59e0b;
+  --font-serif:    "Charter", "Georgia", "Cambria", "Times New Roman", serif;
+  --font-sans:     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+  --font-mono:     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sat: env(safe-area-inset-top, 0px);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; height: 100dvh; width: 100%; overflow: hidden; background: var(--bg-main); color: var(--text-main); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+/* =========================================================
+   APP LAYOUT: SIDEBAR | MAIN | RIGHT PANEL
+   ========================================================= */
+.app-container { display: flex; height: 100dvh; width: 100vw; overflow: hidden; position: relative; }
+
+/* SIDEBAR OVERLAY */
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); z-index: 90; opacity: 0; transition: opacity .25s; }
+.sidebar-overlay.open { display: block; opacity: 1; }
+
+/* SIDEBAR */
+.sidebar { width: 270px; min-width: 270px; height: 100%; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 16px 12px; transition: transform .25s cubic-bezier(.16,1,.3,1); z-index: 100; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.sidebar-header { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 14px 6px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-logo { width: 34px; height: 34px; border-radius: 8px; object-fit: contain; filter: sepia(1) saturate(3) hue-rotate(340deg) brightness(0.85); }
+.brand-text { display: flex; flex-direction: column; }
+.brand-title { font-family: var(--font-sans); font-size: 16px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-main); }
+.brand-title span { color: var(--text-muted); font-weight: 400; }
+.brand-sub { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-faint); font-weight: 600; margin-top: 1px; }
+.sidebar-close-btn { display: none; background: transparent; border: none; color: var(--text-muted); width: 34px; height: 34px; border-radius: 8px; align-items: center; justify-content: center; cursor: pointer; }
+.sidebar-close-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+
+.new-chat-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; color: var(--text-main); font-size: 14px; font-weight: 500; cursor: pointer; transition: all .15s; margin-bottom: 20px; }
+.new-chat-btn:hover { background: var(--bg-hover); border-color: var(--border-focus); }
+.new-chat-btn .shortcut { margin-left: auto; font-size: 11px; color: var(--text-faint); font-family: var(--font-mono); }
+
+.nav-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-faint); padding: 0 10px 8px 10px; font-weight: 600; }
+.nav-modes { display: flex; flex-direction: column; gap: 3px; margin-bottom: 20px; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; color: var(--text-muted); font-size: 13.5px; cursor: pointer; border: none; background: transparent; width: 100%; text-align: left; transition: all .15s; position: relative; }
+.nav-item:hover { background: var(--bg-hover); color: var(--text-main); }
+.nav-item.active { background: var(--bg-card); color: var(--text-main); font-weight: 500; }
+.nav-item.active svg { color: var(--coral); }
+.nav-item svg { width: 18px; height: 18px; flex-shrink: 0; color: var(--text-faint); }
+.nav-item .nav-shortcut { margin-left: auto; font-size: 10px; color: var(--text-faint); font-family: var(--font-mono); padding: 2px 6px; background: var(--bg-input); border-radius: 4px; }
+.nav-item .nav-badge { margin-left: auto; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 10px; }
+.nav-badge.coral { background: var(--coral-dim); color: var(--coral); }
+.nav-badge.red { background: rgba(239,68,68,0.2); color: var(--red); }
+.survival-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); margin-left: 6px; box-shadow: 0 0 6px var(--red); animation: pulse-ring 1.4s infinite; flex-shrink: 0; }
+
+/* KNOWLEDGE BASE IN SIDEBAR */
+.doc-box { margin-top: auto; padding: 14px 10px; border-top: 1px solid var(--border); font-size: 13px; display: flex; flex-direction: column; gap: 10px; }
+.doc-header { display: flex; justify-content: space-between; align-items: center; color: var(--text-faint); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.doc-count-badge { background: var(--coral-dim); color: var(--coral); padding: 2px 7px; border-radius: 10px; font-size: 10.5px; cursor: pointer; }
+.doc-drop { border: 1px dashed var(--border); border-radius: 10px; padding: 12px 10px; text-align: center; cursor: pointer; color: var(--text-muted); font-size: 12.5px; transition: all .15s; background: var(--bg-card); }
+.doc-drop:hover { border-color: var(--coral); color: var(--text-main); }
+.sidebar-docs-list { display: flex; flex-direction: column; gap: 5px; max-height: 140px; overflow-y: auto; scrollbar-width: thin; }
+.doc-item-pill { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; font-size: 12px; color: var(--text-muted); }
+.doc-item-pill .doc-icon { width: 22px; height: 22px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+.doc-icon.pdf { background: rgba(239,68,68,0.15); color: #ef4444; }
+.doc-icon.txt { background: rgba(74,222,128,0.15); color: #4ade80; }
+.doc-icon.md { background: rgba(96,165,250,0.15); color: #60a5fa; }
+.doc-icon.csv { background: rgba(245,158,11,0.15); color: #f59e0b; }
+.doc-item-pill .doc-info { flex: 1; min-width: 0; }
+.doc-item-pill .doc-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; color: var(--text-main); display: block; }
+.doc-item-pill .doc-meta { font-size: 10.5px; color: var(--text-faint); }
+.doc-item-del { cursor: pointer; color: var(--text-faint); font-size: 13px; padding: 2px 5px; border-radius: 4px; background: none; border: none; }
+.doc-item-del:hover { color: var(--red); background: var(--bg-hover); }
+.add-source-btn { display: flex; align-items: center; gap: 6px; padding: 6px 10px; color: var(--text-faint); font-size: 12px; cursor: pointer; border: none; background: none; border-radius: 6px; }
+.add-source-btn:hover { color: var(--text-main); background: var(--bg-hover); }
+
+/* SIDEBAR USER */
+.sidebar-user { padding: 12px 10px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.user-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--coral); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 13px; font-weight: 600; color: var(--text-main); }
+.user-workspace { font-size: 11px; color: var(--text-faint); }
+.user-menu-btn { background: none; border: none; color: var(--text-faint); cursor: pointer; padding: 4px; border-radius: 4px; }
+.user-menu-btn:hover { color: var(--text-main); background: var(--bg-hover); }
+
+/* =========================================================
+   MAIN VIEW AREA
+   ========================================================= */
+.main-view { flex: 1; display: flex; flex-direction: column; height: 100dvh; position: relative; background: var(--bg-main); overflow: hidden; min-width: 0; }
+
+/* TOP HEADER */
+.header-bar { height: 52px; min-height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid var(--border); background: rgba(24,23,22,0.85); backdrop-filter: blur(10px); z-index: 20; }
+.header-left { display: flex; align-items: center; gap: 12px; }
+.menu-btn { display: none; background: none; border: none; color: var(--text-muted); cursor: pointer; width: 38px; height: 38px; border-radius: 8px; align-items: center; justify-content: center; }
+.menu-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+.breadcrumb { font-size: 13px; color: var(--text-faint); display: flex; align-items: center; gap: 6px; }
+.breadcrumb .bc-sep { color: var(--text-faint); }
+.breadcrumb .bc-active { color: var(--text-main); font-weight: 500; }
+
+.header-right { display: flex; align-items: center; gap: 10px; }
+.model-pill-selector { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 20px; background: var(--bg-card); border: 1px solid var(--border); font-size: 12.5px; color: var(--text-main); cursor: pointer; transition: all .15s; }
+.model-pill-selector:hover { border-color: var(--border-focus); background: var(--bg-hover); }
+.model-indicator { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; box-shadow: 0 0 6px rgba(74,222,128,0.4); }
+.model-name-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.offline-badge { font-size: 11.5px; color: var(--green); display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.2); font-weight: 500; }
+.offline-badge svg { color: var(--green); }
+
+.mobile-newchat-btn { display: none; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); width: 34px; height: 34px; border-radius: 50%; align-items: center; justify-content: center; cursor: pointer; }
+.mobile-newchat-btn:hover { background: var(--bg-hover); }
+
+.header-icon-btn { background: none; border: none; color: var(--text-faint); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.header-icon-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+.header-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--coral); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+/* =========================================================
+   RIGHT PANEL (AT A GLANCE)
+   ========================================================= */
+.right-panel { width: 280px; min-width: 280px; height: 100%; background: var(--bg-sidebar); border-left: 1px solid var(--border); display: flex; flex-direction: column; padding: 16px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; gap: 16px; }
+.rp-header { display: flex; justify-content: space-between; align-items: center; }
+.rp-title { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-faint); font-weight: 600; }
+.rp-menu-btn { background: none; border: none; color: var(--text-faint); cursor: pointer; padding: 4px; border-radius: 4px; font-size: 16px; }
+.rp-menu-btn:hover { color: var(--text-main); }
+
+/* Status Card */
+.status-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.status-card-header { display: flex; justify-content: space-between; align-items: flex-start; }
+.status-graph { width: 36px; height: 36px; color: var(--green); }
+.status-badge { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 10px; background: rgba(74,222,128,0.12); color: var(--green); text-transform: uppercase; letter-spacing: 0.05em; }
+.status-card h2 { font-family: var(--font-serif); font-size: 22px; font-weight: 400; color: var(--text-main); line-height: 1.2; }
+.status-card p { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+.status-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); }
+.status-row-label { font-size: 11.5px; color: var(--text-muted); }
+.status-row-val { font-size: 12px; color: var(--text-main); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; }
+.status-dot.green { background: var(--green); box-shadow: 0 0 4px rgba(74,222,128,0.5); }
+
+/* Operation Section */
+.rp-section { display: flex; flex-direction: column; gap: 8px; }
+.rp-section-header { display: flex; justify-content: space-between; align-items: center; }
+.rp-section-title { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-faint); font-weight: 600; }
+.rp-live-badge { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(239,68,68,0.15); color: var(--red); text-transform: uppercase; letter-spacing: 0.05em; }
+.op-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+.op-label { font-size: 12px; color: var(--text-muted); }
+.op-val { font-size: 12.5px; color: var(--text-main); font-family: var(--font-mono); }
+.op-val.highlight { color: var(--coral); font-weight: 600; }
+
+/* Memory Section */
+.memory-bar { height: 4px; border-radius: 2px; background: var(--bg-hover); overflow: hidden; }
+.memory-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--coral), var(--red)); transition: width .5s; }
+.mem-row { display: flex; justify-content: space-between; align-items: center; }
+.mem-label { font-size: 11.5px; color: var(--text-muted); }
+.mem-val { font-size: 11.5px; color: var(--text-main); }
+.mem-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mem-chip { font-size: 10.5px; padding: 4px 10px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); cursor: default; }
+
+/* Privacy Note */
+.privacy-note { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; gap: 10px; align-items: flex-start; }
+.privacy-icon { width: 28px; height: 28px; border-radius: 8px; background: rgba(74,222,128,0.1); color: var(--green); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+.privacy-text { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+.privacy-text strong { color: var(--text-main); display: block; margin-bottom: 2px; font-size: 12.5px; }
+.rp-footer { margin-top: auto; font-size: 10px; color: var(--text-faint); text-align: center; padding-top: 12px; border-top: 1px solid var(--border); font-family: var(--font-mono); letter-spacing: 0.03em; }
+
+/* =========================================================
+   MOBILE QUICK MODE BAR
+   ========================================================= */
+.quick-mode-bar { display: none; overflow-x: auto; white-space: nowrap; padding: 8px 12px; gap: 6px; background: var(--bg-sidebar); border-bottom: 1px solid var(--border); scrollbar-width: none; }
+.quick-mode-bar::-webkit-scrollbar { display: none; }
+.quick-mode-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 18px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); font-size: 12.5px; cursor: pointer; flex-shrink: 0; transition: all .15s; }
+.quick-mode-chip:active { transform: scale(0.96); }
+.quick-mode-chip.active { background: var(--coral-dim); border-color: var(--coral); color: var(--text-main); font-weight: 500; }
+
+/* =========================================================
+   CHAT STREAM
+   ========================================================= */
+.chat-stream { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 20px 170px 20px; display: flex; flex-direction: column; align-items: center; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.stream-inner { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 28px; }
+
+/* WELCOME SCREEN */
+.welcome-container { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; margin-top: 6vh; gap: 12px; width: 100%; }
+.welcome-workspace-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-faint); display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.welcome-workspace-label svg { color: var(--coral); }
+.welcome-title { font-family: var(--font-serif); font-size: 38px; font-weight: 400; color: var(--text-main); letter-spacing: -0.02em; line-height: 1.2; }
+.welcome-title .name-highlight { color: var(--coral); font-style: italic; }
+.welcome-sub { font-size: 15px; color: var(--text-muted); line-height: 1.5; margin-bottom: 8px; }
+
+.starter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; max-width: 720px; }
+.starter-card { padding: 16px 18px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; cursor: pointer; transition: all .15s; display: flex; flex-direction: column; gap: 4px; position: relative; }
+.starter-card:hover { background: var(--bg-hover); border-color: var(--border-focus); transform: translateY(-1px); }
+.starter-card .sc-title { font-size: 13.5px; font-weight: 500; color: var(--text-main); }
+.starter-card .sc-desc { font-size: 12.5px; color: var(--text-faint); line-height: 1.4; }
+.starter-card .sc-arrow { position: absolute; top: 14px; right: 14px; color: var(--text-faint); font-size: 14px; }
+
+/* MESSAGES */
+.msg-row { display: flex; width: 100%; gap: 14px; animation: fadeIn .2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.msg-row.user { justify-content: flex-end; }
+.msg-bubble-user { max-width: 82%; padding: 12px 18px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px 18px 4px 18px; font-size: 15px; line-height: 1.55; color: var(--text-main); white-space: pre-wrap; word-break: break-word; }
+.msg-row.assistant { justify-content: flex-start; }
+.avatar-col { width: 30px; height: 30px; border-radius: 50%; background: var(--coral-dim); color: var(--coral); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 4px; }
+.avatar-col svg { width: 17px; height: 17px; }
+.msg-body-assistant { flex: 1; font-size: 15.5px; line-height: 1.65; color: var(--text-main); word-break: break-word; }
+.msg-body-assistant p { margin: 0 0 10px 0; }
+.msg-body-assistant p:last-child { margin-bottom: 0; }
+.msg-body-assistant h1, .msg-body-assistant h2, .msg-body-assistant h3 { margin: 14px 0 8px 0; color: var(--text-main); font-weight: 600; line-height: 1.3; }
+.msg-body-assistant h1 { font-size: 1.25em; }
+.msg-body-assistant h2 { font-size: 1.12em; color: var(--coral); }
+.msg-body-assistant h3 { font-size: 1.03em; }
+.msg-body-assistant ul, .msg-body-assistant ol { margin: 6px 0 10px 20px; display: flex; flex-direction: column; gap: 4px; }
+.msg-body-assistant code { font-family: Consolas, Menlo, monospace; font-size: 0.88em; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 5px; color: #f6b29a; }
+.msg-body-assistant pre { background: #141312; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; overflow-x: auto; margin: 10px 0; }
+.msg-body-assistant pre code { background: transparent; padding: 0; color: #e8e6e1; font-size: 13px; line-height: 1.5; white-space: pre; display: block; }
+.msg-body-assistant .code-lang { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); margin-bottom: 6px; display: block; }
+/* MAP INTELLIGENCE TABS & CARDS */
+.mi-tabs-bar { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:10px; }
+.mi-tab-btn { padding:6px 11px; border-radius:8px; background:var(--bg-input); border:1px solid var(--border); color:var(--text-muted); font-size:12px; cursor:pointer; transition:all .15s; }
+.mi-tab-btn:hover { color:var(--text-main); border-color:var(--coral); }
+.mi-tab-btn.active { background:var(--coral-dim); border-color:var(--coral); color:#fff; font-weight:600; }
+.mi-tab-pane { display:none; flex-direction:column; gap:10px; }
+.mi-cat-chip { padding:4px 10px; border-radius:14px; background:var(--bg-input); border:1px solid var(--border); color:var(--text-muted); font-size:11.5px; cursor:pointer; }
+.mi-cat-chip.active, .mi-cat-chip:hover { border-color:var(--coral); color:var(--coral); background:var(--coral-dim); }
+.mi-item-card { background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:12.5px; }
+.mi-inline-form { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.mi-inline-form input, .mi-inline-form select { background:var(--bg-input); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:7px 10px; font-size:12px; }
+.citations-wrapper { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.citation-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 14px; background: var(--bg-input); border: 1px solid var(--border); font-size: 12px; color: var(--coral); }
+.cursor { display: inline-block; width: 6px; height: 17px; background: var(--coral); margin-left: 3px; vertical-align: middle; animation: blink 1s infinite; }
+@keyframes blink { 0%,50%{opacity:1}50.1%,100%{opacity:0} }
+
+/* =========================================================
+   COMPOSER DOCK
+   ========================================================= */
+.composer-dock { position: absolute; bottom: 0; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; padding: 0 20px calc(14px + var(--sab)) 20px; background: linear-gradient(180deg, transparent 0%, rgba(24,23,22,0.95) 35%, var(--bg-main) 100%); pointer-events: none; z-index: 30; }
+.composer-dock.collapsed { align-items: flex-end; padding: 0 24px calc(24px + var(--sab)) 24px; background: none; }
+.composer-dock.collapsed .composer-box, .composer-dock.collapsed .composer-footer, .composer-dock.collapsed .bottom-mode-switcher { display: none; }
+.composer-expand-btn { display: none; width: 46px; height: 46px; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: var(--coral); color: white; box-shadow: 0 6px 20px rgba(0,0,0,.4); cursor: pointer; font-size: 20px; pointer-events: auto; }
+.composer-dock.collapsed .composer-expand-btn { display: inline-flex; }
+.composer-box { width: 100%; max-width: 720px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 22px; padding: 14px 16px 10px 18px; box-shadow: 0 10px 32px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 8px; pointer-events: auto; transition: border-color .2s, box-shadow .2s; }
+.composer-box:focus-within { border-color: var(--coral); box-shadow: 0 10px 36px rgba(217,119,87,0.12); }
+.composer-top-row { display: flex; align-items: center; gap: 8px; padding-bottom: 6px; }
+.composer-collapse-btn { width: 26px; height: 26px; margin-left: 4px; border: 1px solid var(--border); border-radius: 50%; background: transparent; color: var(--text-faint); cursor: pointer; font-size: 16px; line-height: 1; }
+.composer-collapse-btn:hover { color: var(--text-main); border-color: var(--coral); }
+.image-prompt-bar { display: none; align-items: center; gap: 8px; margin: 4px 0 10px; padding: 5px 7px 5px 12px; background: var(--bg-main); border: 1px solid var(--border); border-radius: 22px; }
+.image-prompt-bar.open { display: flex; }
+.image-prompt-input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-main); font: inherit; font-size: 13px; }
+.image-prompt-input::placeholder { color: var(--text-faint); }
+.image-prompt-submit { border: 0; border-radius: 16px; padding: 6px 12px; background: var(--coral); color: white; font-size: 12px; cursor: pointer; }
+.image-gen-toggle { width: 28px; height: 28px; flex: 0 0 28px; border: 1px solid var(--border); border-radius: 50%; background: var(--bg-card); color: var(--text-main); display: inline-flex; align-items: center; justify-content: center; padding: 0; font-size: 14px; cursor: pointer; }
+.image-gen-toggle:hover { border-color: var(--coral); background: var(--coral-dim); }
+.composer-model-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.composer-model-label { font-size: 11.5px; color: var(--text-muted); }
+.composer-shortcut-hint { margin-left: auto; font-size: 11px; color: var(--text-faint); font-family: var(--font-mono); }
+
+.lang-toggle-bar { display: none; align-items: center; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border); font-size: 12.5px; color: var(--text-muted); }
+.lang-chip { padding: 4px 12px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; font-size: 12px; }
+.lang-chip.active { background: var(--coral-dim); border-color: var(--coral); color: var(--coral); font-weight: 500; }
+
+.composer-input-row { display: flex; align-items: flex-end; gap: 10px; }
+.composer-textarea { flex: 1; background: transparent; border: none; outline: none; color: var(--text-main); font-family: inherit; font-size: 15px; line-height: 1.45; resize: none; max-height: 160px; min-height: 26px; padding: 4px 0; }
+.composer-textarea::placeholder { color: var(--text-faint); }
+
+.composer-actions { display: flex; align-items: center; gap: 6px; padding-top: 4px; }
+.composer-action-btn { background: none; border: none; color: var(--text-faint); cursor: pointer; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.composer-action-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+.composer-mode-pill { display: flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); font-size: 12px; cursor: pointer; }
+.composer-mode-pill:hover { border-color: var(--border-focus); color: var(--text-main); }
+
+.send-round-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--coral); color: #fff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: background .15s, transform .1s; margin-left: auto; }
+.send-round-btn:hover { background: var(--coral-hover); }
+.send-round-btn:active { transform: scale(0.92); }
+.send-round-btn.stop { background: var(--red); }
+
+.composer-footer { font-size: 11px; color: var(--text-faint); margin-top: 6px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.composer-footer svg { color: var(--green); }
+
+/* BOTTOM MODE SWITCHER */
+.bottom-mode-switcher { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 8px; pointer-events: auto; }
+.bottom-mode-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: none; border: none; color: var(--text-faint); cursor: pointer; font-size: 16px; transition: all .15s; }
+.bottom-mode-icon:hover { background: var(--bg-hover); color: var(--text-main); }
+.bottom-mode-icon.active { color: var(--coral); }
+
+/* =========================================================
+   BRAIN HUB
+   ========================================================= */
+.brain-hub { display: none; flex-direction: column; gap: 16px; width: 100%; max-width: 760px; margin-top: 14px; text-align: left; }
+.brain-header-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.brain-title-area { display: flex; align-items: center; gap: 14px; }
+.brain-pulse-glow { width: 14px; height: 14px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 16px var(--coral); animation: pulse-ring 1.4s infinite; flex-shrink: 0; }
+.brain-title { font-size: 14px; font-weight: 700; color: var(--text-main); letter-spacing: 0.03em; text-transform: uppercase; }
+.brain-subtitle { font-size: 11.5px; color: var(--text-faint); }
+.brain-quick-actions { display: flex; gap: 8px; }
+.brain-ctrl-btn { padding: 7px 14px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; color: var(--text-muted); font-size: 12.5px; cursor: pointer; }
+.brain-ctrl-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+.brain-stats-bar { display: flex; gap: 10px; flex-wrap: wrap; }
+.brain-stat-card { flex: 1; min-width: 100px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; }
+.brain-stat-label { font-size: 10px; text-transform: uppercase; color: var(--text-faint); letter-spacing: 0.06em; }
+.brain-stat-val { font-size: 14px; font-weight: 600; color: var(--text-main); font-family: var(--font-mono); }
+.brain-stat-val.highlight { color: var(--coral); }
+.brain-stage-layout { display: flex; gap: 16px; min-height: 320px; }
+.brain-canvas-wrapper { flex: 2; position: relative; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.brain-canvas { width: 100%; height: 100%; display: block; }
+.brain-canvas-hint { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--text-faint); display: flex; justify-content: center; gap: 10px; }
+.brain-inspector-panel { flex: 1; min-width: 220px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; }
+.brain-inspector-head { padding: 14px; border-bottom: 1px solid var(--border); }
+.brain-inspector-body { padding: 14px; overflow-y: auto; flex: 1; font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+.brain-sim-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.brain-sim-label { font-size: 12px; color: var(--text-faint); font-weight: 600; }
+.brain-sim-chip { padding: 7px 14px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); font-size: 12.5px; cursor: pointer; }
+.brain-sim-chip:hover { background: var(--bg-hover); color: var(--text-main); }
+
+/* =========================================================
+   SURVIVAL HUB
+   ========================================================= */
+.survival-hub { display: none; flex-direction: column; gap: 16px; width: 100%; max-width: 760px; margin-top: 14px; text-align: left; }
+.crisis-alert-banner { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); border-radius: 14px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.crisis-alert-left { display: flex; align-items: center; gap: 12px; }
+.crisis-pulse { width: 12px; height: 12px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); animation: pulse-ring 1.4s infinite; flex-shrink: 0; }
+@keyframes pulse-ring { 0%{transform:scale(.95);box-shadow:0 0 0 0 rgba(239,68,68,.7)} 70%{transform:scale(1.1);box-shadow:0 0 0 8px rgba(239,68,68,0)} 100%{transform:scale(.95);box-shadow:0 0 0 0 rgba(239,68,68,0)} }
+.crisis-alert-title { font-size: 14px; font-weight: 600; color: #fca5a5; letter-spacing: -0.01em; }
+.crisis-alert-desc { font-size: 12px; color: var(--text-muted); }
+.survival-nav-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; overflow-x: auto; scrollbar-width: none; }
+.survival-nav-tabs::-webkit-scrollbar { display: none; }
+.survival-tab-btn { padding: 8px 14px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); font-size: 13px; cursor: pointer; transition: all .15s; display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.survival-tab-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+.survival-tab-btn.active { background: var(--coral-dim); border-color: var(--coral); color: #fff; font-weight: 500; }
+.tool-panel { display: none; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; font-size: 13.5px; }
+.tool-panel.active { display: flex; flex-direction: column; gap: 16px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.form-field { display: flex; flex-direction: column; gap: 6px; }
+.form-field label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+.form-field input, .form-field select, .form-field textarea { background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; color: var(--text-main); font-size: 13.5px; outline: none; font-family: inherit; }
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--coral); }
+.res-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.res-val { font-size: 20px; font-weight: 600; color: var(--coral); }
+.radio-table-wrapper { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+.radio-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 460px; }
+.radio-tbl th, .radio-tbl td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+.radio-tbl th { color: var(--text-faint); font-size: 11px; text-transform: uppercase; background: var(--bg-input); }
+.beacon-strobe-overlay { display: none; position: fixed; inset: 0; background: #000; z-index: 99999; align-items: center; justify-content: center; flex-direction: column; gap: 24px; padding: 20px; }
+.beacon-strobe-overlay.active { display: flex; }
+.stop-beacon-floating-btn { padding: 16px 32px; background: var(--red); color: white; border: none; border-radius: 35px; font-size: 17px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 30px rgba(239,68,68,0.8); z-index: 100000; }
+.action-btn-sm { padding: 9px 16px; background: var(--coral); color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: opacity .15s; }
+.action-btn-sm:hover { opacity: 0.9; }
+.action-btn-sm.sec { background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border); }
+.bulletin-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.badge-sos { display: inline-block; padding: 2px 7px; border-radius: 6px; background: rgba(239,68,68,0.2); color: #ef4444; font-size: 11px; font-weight: bold; }
+.badge-info { display: inline-block; padding: 2px 7px; border-radius: 6px; background: rgba(74,222,128,0.2); color: #4ade80; font-size: 11px; font-weight: bold; }
+.vault-accordion-item { border: 1px solid var(--border); border-radius: 8px; background: var(--bg-input); overflow: hidden; margin-bottom: 8px; }
+.vault-accordion-head { padding: 11px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 500; font-size: 13.5px; }
+.vault-accordion-head:hover { background: var(--bg-hover); }
+.vault-accordion-body { display: none; padding: 12px 14px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+.vault-accordion-body.open { display: block; }
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 1100px) {
+  .right-panel { display: none; }
+}
+@media (max-width: 768px) {
+  .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: min(300px,84vw); min-width: unset; transform: translateX(-100%); box-shadow: 10px 0 30px rgba(0,0,0,0.6); }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-close-btn { display: flex; }
+  .menu-btn { display: inline-flex; }
+  .mobile-newchat-btn { display: flex; }
+  .quick-mode-bar { display: flex; }
+  .right-panel { display: none; }
+  .header-bar { padding: 0 12px; }
+  .breadcrumb { display: none; }
+  .offline-badge span { display: none; }
+  .offline-badge { padding: 6px; border-radius: 50%; }
+  .model-pill-selector { max-width: 130px; padding: 5px 10px; font-size: 11.5px; }
+  .chat-stream { padding: 16px 12px 145px 12px; }
+  .welcome-title { font-size: 28px; }
+  .starter-grid { grid-template-columns: 1fr; gap: 8px; }
+  .composer-textarea { font-size: 16px; }
+  .composer-dock { padding: 0 10px calc(8px + var(--sab)) 10px; }
+  .composer-box { border-radius: 18px; padding: 12px 14px 8px 14px; }
+  .bottom-mode-switcher { display: none; }
+  .brain-stage-layout { flex-direction: column; }
+}
+/* =========================================================
+   TACTICAL WORLD MAP STYLES
+   ========================================================= */
+.world-map-hub { display: none; flex-direction: column; gap: 14px; width: 100%; max-width: 760px; margin-top: 14px; text-align: left; }
+.map-header-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.map-search-row { display: flex; gap: 8px; width: 100%; align-items: center; }
+.map-search-input { flex: 1; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; color: var(--text-main); font-size: 13.5px; outline: none; }
+.map-search-input:focus { border-color: var(--coral); }
+.map-search-btn { padding: 9px 16px; background: var(--coral); color: white; border: none; border-radius: 10px; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+
+.map-control-strip { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.map-layers-group { display: flex; gap: 4px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+.map-layer-btn { padding: 6px 12px; border-radius: 7px; background: transparent; border: none; color: var(--text-muted); font-size: 12px; cursor: pointer; transition: all .15s; }
+.map-layer-btn:hover { color: var(--text-main); }
+.map-layer-btn.active { background: var(--coral-dim); color: var(--coral); font-weight: 600; }
+
+.map-tools-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.map-tool-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); font-size: 12px; cursor: pointer; transition: all .15s; }
+.map-tool-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+.map-tool-btn.active { background: var(--coral-dim); border-color: var(--coral); color: var(--coral); }
+
+.map-canvas-container { position: relative; width: 100%; height: 500px; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #121110; }
+#worldMapCv { width: 100%; height: 100%; z-index: 1; }
+
+.map-hud-topleft { position: absolute; top: 12px; left: 12px; z-index: 10; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.map-hud-pill { padding: 4px 10px; border-radius: 14px; background: rgba(18,17,16,0.85); backdrop-filter: blur(8px); border: 1px solid var(--border); font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); pointer-events: auto; }
+.map-hud-bottom { position: absolute; bottom: 12px; left: 12px; right: 12px; z-index: 10; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.map-hud-coords { padding: 6px 12px; border-radius: 8px; background: rgba(18,17,16,0.85); backdrop-filter: blur(8px); border: 1px solid var(--border); font-size: 11.5px; color: var(--text-faint); font-family: var(--font-mono); pointer-events: auto; }
+.map-hud-coords strong { color: var(--text-main); }
+.map-hud-measure { padding: 6px 12px; border-radius: 8px; background: rgba(217,119,87,0.15); backdrop-filter: blur(8px); border: 1px solid var(--coral); font-size: 11.5px; color: var(--text-main); font-family: var(--font-mono); pointer-events: auto; display: none; }
+
+.gps-pulse-icon { display: flex; align-items: center; justify-content: center; }
+.gps-dot { width: 14px; height: 14px; border-radius: 50%; background: #38bdf8; border: 2px solid #fff; position: relative; }
+.gps-ring { position: absolute; inset: -8px; border-radius: 50%; border: 2px solid #38bdf8; animation: gps-ping 1.5s cubic-bezier(0,0,0.2,1) infinite; }
+@keyframes gps-ping { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }
+
+.map-wp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; max-height: 160px; overflow-y: auto; }
+.map-wp-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: all .15s; }
+.map-wp-item:hover { background: var(--bg-hover); border-color: var(--border-focus); }
+.map-wp-del { background: none; border: none; color: var(--text-faint); cursor: pointer; padding: 2px 6px; border-radius: 4px; font-size: 12px; margin-left: auto; }
+.map-wp-del:hover { color: var(--red); background: var(--bg-input); }
+
+/* Navigation & Turn-by-Turn Routing HUD */
+.map-nav-hud {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 300px;
+  max-width: calc(100% - 24px);
+  background: rgba(18, 17, 16, 0.94);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--coral);
+  border-radius: 12px;
+  padding: 12px 14px;
+  z-index: 20;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+  pointer-events: auto;
+}
+.map-nav-header { display: flex; justify-content: space-between; align-items: flex-start; }
+.map-nav-dest { font-size: 13px; font-weight: 700; color: var(--coral); line-height: 1.3; margin-top: 2px; }
+.map-nav-close { background: none; border: none; color: var(--text-faint); cursor: pointer; font-size: 18px; padding: 0 4px; line-height: 1; }
+.map-nav-close:hover { color: var(--text-main); }
+.map-nav-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.nav-metric-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+.nav-metric-lbl { font-size: 10px; text-transform: uppercase; color: var(--text-faint); font-weight: 600; letter-spacing: 0.05em; }
+.nav-metric-val { font-size: 12px; font-weight: 700; color: var(--text-main); font-family: var(--font-mono); margin-top: 2px; }
+.map-nav-steps { max-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 11px; color: var(--text-muted); border-top: 1px solid var(--border); padding-top: 8px; }
+.nav-step-item { display: flex; gap: 6px; align-items: flex-start; line-height: 1.35; }
+.nav-step-num { color: var(--coral); font-weight: 700; flex-shrink: 0; font-family: var(--font-mono); }
+.map-nav-actions { display: flex; gap: 6px; }
+.map-nav-ai-btn { flex: 1; padding: 7px 10px; background: var(--coral); color: white; border: none; border-radius: 8px; font-size: 11.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.map-nav-ai-btn:hover { opacity: 0.92; }
+.map-nav-clear-btn { padding: 7px 10px; background: var(--bg-hover); color: var(--text-muted); border: 1px solid var(--border); border-radius: 8px; font-size: 11px; cursor: pointer; }
+.map-nav-clear-btn:hover { color: var(--red); border-color: var(--red); }
+
+/* Tactical command-map presentation, based on the supplied drone dashboard references. */
+.world-map-hub { max-width: none; gap: 10px; margin-top: 14px; }
+.map-header-card { background: linear-gradient(115deg,rgba(30,31,35,.96),rgba(14,15,18,.96)); border: 1px solid rgba(255,255,255,.11); border-radius: 12px; padding: 12px; box-shadow: 0 12px 34px rgba(0,0,0,.2); }
+.map-search-input { min-height: 42px; background: rgba(8,9,11,.72); border-color: rgba(255,255,255,.12); }
+.map-search-btn { background: #e8783f; font-weight: 700; }
+.map-search-btn:hover { background: #f18a50; }
+.map-control-strip { justify-content: flex-start; align-items: stretch; flex-direction: column; gap: 7px; }
+.map-layers-group { width: fit-content; max-width: 100%; overflow-x: auto; background: rgba(20,21,24,.92); border-color: rgba(255,255,255,.1); border-radius: 10px; }
+.map-layer-btn { white-space: nowrap; color: #aeb2b9; }
+.map-layer-btn.active { background: rgba(232,120,63,.18); color: #ff9760; }
+.map-tools-group { gap: 6px; }
+.map-tool-btn { background: rgba(25,26,29,.94); border-color: rgba(255,255,255,.1); color: #c0c3c9; }
+.map-tool-btn:hover { background: #303237; border-color: rgba(255,255,255,.2); }
+.map-tool-btn.active { background: rgba(232,120,63,.18); border-color: #e8783f; color: #ff9760; }
+.map-canvas-container { height: clamp(480px, 68vh, 820px); border-radius: 14px; border: 1px solid rgba(255,255,255,.13); background: #090b0e; box-shadow: 0 18px 55px rgba(0,0,0,.38); }
+.map-hud-topleft { top: 14px; left: 14px; }
+.map-hud-pill { background: rgba(10,11,13,.83); border-color: rgba(255,255,255,.15); color: #c5c7cb; }
+.map-hud-bottom { left: 14px; right: 14px; bottom: 14px; }
+.map-hud-coords { background: rgba(10,11,13,.83); border-color: rgba(255,255,255,.14); }
+.map-nav-hud { background: rgba(16,17,20,.94); border-color: rgba(232,120,63,.72); }
+.nav-metric-box { background: rgba(255,255,255,.045); border-color: rgba(255,255,255,.1); }
+.map-wp-list { max-height: 220px; }
+.map-compass { position:absolute; z-index:12; top:12px; right:12px; width:66px; padding:5px 4px 4px; display:flex; flex-direction:column; align-items:center; gap:2px; color:rgba(255,255,255,.76); background:rgba(12,14,17,.12); border:1px solid rgba(255,255,255,.18); border-radius:50px; backdrop-filter:blur(5px) saturate(125%); box-shadow:0 2px 10px rgba(0,0,0,.12); }
+.map-compass-label { font:700 8px var(--font-mono); letter-spacing:.02em; color:rgba(255,255,255,.78); white-space:nowrap; text-shadow:0 1px 3px rgba(0,0,0,.75); }
+.map-compass-dial { width:38px; height:38px; position:relative; border:1px solid rgba(255,255,255,.2); border-radius:50%; background:rgba(255,255,255,.025); }
+.compass-tick { position:absolute; left:17px; top:2px; width:2px; height:5px; background:rgba(255,255,255,.55); }
+.compass-north { position:absolute; top:1px; left:14px; color:rgba(255,255,255,.82); font:700 7px var(--font-mono); text-shadow:0 1px 3px rgba(0,0,0,.8); }
+.compass-needle { position:absolute; left:16px; top:8px; width:6px; height:22px; transform-origin:50% 11px; transform:rotate(0deg); }
+.compass-needle::before { content:""; display:block; width:0; height:0; margin:auto; border-left:4px solid transparent; border-right:4px solid transparent; border-bottom:13px solid #ff503f; filter:drop-shadow(0 0 4px rgba(255,65,55,.95)); }
+.compass-needle::after { content:""; display:block; width:2px; height:9px; margin:0 auto; background:rgba(255,255,255,.72); filter:drop-shadow(0 0 3px rgba(255,255,255,.5)); }
+.map-compass-enable { border:0; padding:2px 2px; background:transparent; color:rgba(255,255,255,.72); text-shadow:0 1px 3px rgba(0,0,0,.9); font-size:7px; cursor:pointer; white-space:nowrap; }
+.map-compass-enable:hover { color:white; }
+@media (max-width: 768px) {
+  .world-map-hub { gap: 8px; }
+  .map-search-row { flex-wrap: wrap; }
+  .map-search-input { flex-basis: 100%; }
+  .map-layers-group { width: 100%; }
+  .map-canvas-container { height: min(66vh, 640px); min-height: 430px; }
+  .map-compass { top:54px; right:8px; }
+}
+
+.muted { color: var(--text-faint); }
+.brain-header-btn { display: none; }
+
+/* Voice & Recording */
+.recording { background: var(--red) !important; color: #fff !important; animation: pulseMic 1s infinite; }
+@keyframes pulseMic { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.msg-action-bar { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.msg-action-btn { background: transparent; border: 1px solid var(--border); border-radius: 6px; color: var(--text-muted); font-size: 11px; padding: 3px 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all .2s; }
+.msg-action-btn:hover { background: var(--bg-hover); color: var(--text-main); border-color: var(--coral); }
+
+/* Modals & Overlays */
+.app-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px; }
+.app-modal-overlay.active { display: flex; }
+.app-modal { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 580px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,0.6); overflow: hidden; }
+.app-modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.app-modal-title { font-size: 14px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+.app-modal-close { background: transparent; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; line-height: 1; }
+.app-modal-close:hover { color: var(--text-main); }
+.app-modal-body { padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; font-size: 13px; color: var(--text-main); }
+
+/* Lock Screen */
+.lock-screen-overlay { position: fixed; inset: 0; background: #07090c; z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.lock-screen-overlay.active { display: flex; }
+
+/* =========================================================
+   SUBTLE GLASSMORPHISM LAYER (keeps layout & palette intact)
+   ========================================================= */
+html, body {
+  background:
+    radial-gradient(62% 52% at 18% 8%, rgba(217, 119, 87, 0.10) 0%, transparent 62%),
+    radial-gradient(50% 48% at 84% 88%, rgba(56, 189, 248, 0.07) 0%, transparent 60%),
+    radial-gradient(45% 40% at 52% 45%, rgba(255, 255, 255, 0.025) 0%, transparent 65%),
+    var(--bg-main);
+}
+.sidebar, .right-panel {
+  background: rgba(18, 17, 16, 0.72);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border-color: rgba(255, 255, 255, 0.075);
+}
+.topbar {
+  background: rgba(24, 23, 22, 0.65);
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.status-card, .rp-section, .privacy-note, .starter-card, .tool-panel,
+.brain-header-card, .map-header-card, .map-control-strip, .doc-item-pill, .mi-item-card {
+  background: rgba(34, 33, 30, 0.60);
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.rp-section {
+  padding: 13px 14px !important;
+  border-radius: 14px !important;
+}
+/* Premium Map Intelligence Telemetry & Resource Grid */
+.mi-coord-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: rgba(16, 15, 14, 0.55); border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 10px; padding: 8px 10px; margin-bottom: 10px;
+}
+.mi-coord-val { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-main); letter-spacing: -0.01em; }
+.mi-copy-icon {
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+  color: var(--text-muted); border-radius: 7px; padding: 4px 8px; font-size: 11px;
+  cursor: pointer; transition: all .15s; flex-shrink: 0;
+}
+.mi-copy-icon:hover { background: var(--coral-dim); border-color: var(--coral); color: var(--coral); }
+.mi-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.mi-stat-tile {
+  background: rgba(18, 17, 16, 0.48); border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px; padding: 7px 9px; display: flex; flex-direction: column; gap: 2px;
+}
+.mi-stat-lbl { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); font-weight: 600; }
+.mi-stat-num { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--text-main); }
+.mi-stat-num.coral { color: var(--coral); }
+.mi-res-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 2px; }
+.mi-res-tile {
+  background: rgba(18, 17, 16, 0.50); border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px; padding: 8px 6px; text-align: center; cursor: pointer;
+  transition: all .15s; display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.mi-res-tile:hover { border-color: rgba(217,119,87,0.45); background: rgba(217,119,87,0.12); transform: translateY(-1px); }
+.mi-res-count { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--text-main); line-height: 1.1; }
+.mi-res-lbl { font-size: 10px; color: var(--text-muted); }
+.mi-meta-pills { display: flex; gap: 6px; margin-top: 8px; }
+.mi-meta-pill {
+  flex: 1; display: flex; justify-content: space-between; align-items: center;
+  background: rgba(18, 17, 16, 0.45); border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px; padding: 5px 9px; font-size: 11px; color: var(--text-muted);
+}
+.starter-card:hover, .doc-item-pill:hover, .mi-item-card:hover {
+  background: rgba(46, 44, 39, 0.72);
+  border-color: rgba(217, 119, 87, 0.35);
+}
+.composer-box {
+  background: rgba(35, 34, 30, 0.72) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+.composer-box:focus-within {
+  border-color: rgba(217, 119, 87, 0.45) !important;
+}
+.msg-bubble-user {
+  background: rgba(46, 44, 39, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.map-nav-hud, .map-hud-pill, .map-hud-coords, .map-compass, .app-modal {
+  background: rgba(22, 21, 19, 0.74) !important;
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.citation-pill, .nav-item.active, .new-chat-btn {
+  background: rgba(38, 36, 32, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+.app-modal-overlay {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+/* Android / Mobile Smooth Touch & Responsive Polish */
+@media (max-width: 768px) {
+  .mi-tabs-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
+  .mi-tabs-bar::-webkit-scrollbar { display: none; }
+  .mi-tab-btn { flex-shrink: 0; white-space: nowrap; padding: 8px 12px; font-size: 12.5px; }
+  .mi-inline-form { flex-direction: column; align-items: stretch; }
+  .mi-inline-form input, .mi-inline-form select, .mi-inline-form button, .mi-inline-form a { width: 100% !important; min-width: 0 !important; }
+  .lang-toggle-bar { max-height: 92px; overflow-y: auto; }
+  .map-tool-btn, .map-layer-btn { padding: 7px 10px; font-size: 12px; }
+  .mi-res-grid { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <!-- SIDEBAR OVERLAY -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <img src="/static/logo-coral.svg" onerror="this.onerror=null; this.src='/static/logo.jpg';" alt="CA" class="brand-logo">
+        <div class="brand-text">
+          <div class="brand-title">chandu<span>lab</span></div>
+          <div class="brand-sub">Field Intelligence</div>
+        </div>
+      </div>
+      <button class="sidebar-close-btn" onclick="toggleSidebar(false)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <button class="new-chat-btn" onclick="newChat()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>New conversation</span>
+      <span class="shortcut">⌘ K</span>
+    </button>
+
+    <div class="nav-label">Workspace</div>
+    <div class="nav-modes">
+      <button class="nav-item active" data-mode="chat" onclick="setMode('chat')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Chat & Reasoning</span>
+        <span class="nav-badge coral" id="chatBadge">⌘1</span>
+      </button>
+      <button class="nav-item" data-mode="translate" onclick="setMode('translate')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span>Translate</span>
+        <span class="nav-shortcut">⌘2</span>
+      </button>
+      <button class="nav-item" data-mode="summarize" onclick="setMode('summarize')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="12" x2="9" y2="12"/><line x1="21" y1="18" x2="7" y2="18"/></svg>
+        <span>Summarize</span>
+        <span class="nav-shortcut">⌘3</span>
+      </button>
+      <button class="nav-item" data-mode="rag" onclick="setMode('rag')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Ask Documents</span>
+        <span class="nav-shortcut">⌘4</span>
+      </button>
+      <button class="nav-item" data-mode="map" onclick="setMode('map')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+        <span>World Map & GPS</span>
+        <span class="nav-shortcut">⌘5</span>
+      </button>
+      <button class="nav-item" data-mode="survival" onclick="setMode('survival')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Survival Hub</span>
+        <span class="nav-shortcut">⌘6</span>
+        <span class="survival-dot"></span>
+      </button>
+      <button class="nav-item" data-mode="brain" onclick="setMode('brain')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 0 0-9 9c0 3.5 2 6.5 5 8v1h8v-1c3-1.5 5-4.5 5-8a9 9 0 0 0-9-9z"/></svg>
+        <span>Neural Graph</span>
+        <span class="nav-shortcut">⌘7</span>
+      </button>
+      <button class="nav-item" data-mode="research" onclick="setMode('research')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        <span>Research & Web</span>
+        <span class="nav-shortcut">⌘8</span>
+      </button>
+    </div>
+
+    <!-- RECENT CHATS -->
+    <div class="doc-box">
+      <div class="doc-header">
+        <span>Recent Chats</span>
+        <span class="doc-count-badge" id="chatCount">0</span>
+      </div>
+      <div class="sidebar-docs-list" id="sidebarChatList" style="max-height:120px; overflow-y:auto;">
+        <span style="font-size:11px; color:var(--text-faint);">No conversations yet</span>
+      </div>
+    </div>
+
+    <!-- KNOWLEDGE BASE -->
+    <div class="doc-box">
+      <div class="doc-header">
+        <span>Local Library</span>
+        <span class="doc-count-badge" id="docCount">0 sources</span>
+      </div>
+      <div class="sidebar-docs-list" id="sidebarDocsList">
+        <span style="font-size:11px; color:var(--text-faint);">No files indexed yet</span>
+      </div>
+      <div style="display:flex; gap:6px; margin-top:6px;">
+        <label class="add-source-btn" style="cursor:pointer; flex:1; margin:0;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add sources
+          <input type="file" id="fileUpload" accept=".txt,.md,.pdf,.csv" multiple hidden onchange="handleFileUpload(this)">
+        </label>
+        <button class="action-btn-sm sec" style="padding:4px 8px; font-size:11px;" onclick="openCompareDocsModal()" title="Compare 2 documents with dual RAG">⚖️ Compare</button>
+      </div>
+    </div>
+
+    <!-- USER -->
+    <div class="sidebar-user">
+      <div class="user-avatar">C</div>
+      <div class="user-info">
+        <div class="user-name">Chandu</div>
+        <div class="user-workspace">Local workspace</div>
+      </div>
+      <button class="user-menu-btn">···</button>
+    </div>
+  </aside>
+
+  <!-- MAIN VIEW -->
+  <main class="main-view">
+    <header class="header-bar">
+      <div class="header-left">
+        <button class="menu-btn" onclick="toggleSidebar(true)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="breadcrumb">
+          <span>Workspace</span>
+          <span class="bc-sep">/</span>
+          <span class="bc-active" id="breadcrumbMode">Chat & Reasoning</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="model-pill-selector" id="modelPill" onclick="cycleModel()" title="Tap to switch model">
+          <span class="model-indicator"></span>
+          <span class="model-name-text" id="currentModelName">gemma3:4b</span>
+        </div>
+        <div class="offline-badge" onclick="openSecurityModal()" style="cursor:pointer;" title="Security & Privacy Center">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Offline ready</span>
+        </div>
+        <button class="header-icon-btn" title="Security & Privacy Center" onclick="openSecurityModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+        <div class="header-avatar" title="Chandu" onclick="openSecurityModal()" style="cursor:pointer;">C</div>
+      </div>
+    </header>
+
+    <!-- MOBILE QUICK MODE BAR -->
+    <nav class="quick-mode-bar" id="quickModeBar">
+      <button class="quick-mode-chip active" data-mode="chat" onclick="setMode('chat')">💬 Chat</button>
+      <button class="quick-mode-chip" data-mode="translate" onclick="setMode('translate')">🌐 Translate</button>
+      <button class="quick-mode-chip" data-mode="summarize" onclick="setMode('summarize')">📝 Summarize</button>
+      <button class="quick-mode-chip" data-mode="rag" onclick="setMode('rag')">📄 Ask Docs</button>
+      <button class="quick-mode-chip" data-mode="map" onclick="setMode('map')">🗺️ Map</button>
+      <button class="quick-mode-chip" data-mode="survival" onclick="setMode('survival')">🚨 Survival</button>
+      <button class="quick-mode-chip" data-mode="brain" onclick="setMode('brain')">🧠 Brain</button>
+      <button class="quick-mode-chip" data-mode="research" onclick="setMode('research')">🔬 Research</button>
+    </nav>
+
+    <!-- CHAT STREAM -->
+    <div class="chat-stream" id="chatStream">
+      <div class="stream-inner" id="streamInner">
+        <!-- WELCOME -->
+        <div class="welcome-container" id="welcomeContainer">
+          <div class="welcome-workspace-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.2 9.2L21.4 7L16.2 12.8L21.4 18.6L14.2 16.4L12 23.6L9.8 16.4L2.6 18.6L7.8 12.8L2.6 7L9.8 9.2L12 2Z"/></svg>
+            Your Private AI Workspace
+          </div>
+          <h1 class="welcome-title">Good to see you,<br><span class="name-highlight">Chandu.</span></h1>
+          <p class="welcome-sub" id="modeDescription">A little room to think. What's on your mind today?</p>
+
+          <div class="starter-grid" id="starterGrid">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- BRAIN HUB -->
+          <div class="brain-hub" id="brainHub" style="display:none;">
+            <div class="brain-header-card">
+              <div class="brain-title-area">
+                <div class="brain-pulse-glow"></div>
+                <div>
+                  <div class="brain-title">Neural Pipeline & Architecture Graph</div>
+                  <div class="brain-subtitle">3D Real-Time Execution Telemetry • 100% Offline</div>
+                </div>
+              </div>
+              <div class="brain-quick-actions">
+                <button class="brain-ctrl-btn" onclick="toggleBrainLite()" id="brainLiteBtn">⚡ Lite Mode</button>
+                <button class="brain-ctrl-btn" onclick="replaySamplePrompt()">▶ Replay Trace</button>
+              </div>
+            </div>
+            <div class="brain-stats-bar">
+              <div class="brain-stat-card"><span class="brain-stat-label">Active Stage</span><span class="brain-stat-val" id="brainStage">Idle</span></div>
+              <div class="brain-stat-card"><span class="brain-stat-label">Model</span><span class="brain-stat-val" id="brainModel">–</span></div>
+              <div class="brain-stat-card"><span class="brain-stat-label">Tokens</span><span class="brain-stat-val" id="brainTokens">0</span></div>
+              <div class="brain-stat-card"><span class="brain-stat-label">Speed</span><span class="brain-stat-val highlight" id="brainSpeed">–</span></div>
+              <div class="brain-stat-card"><span class="brain-stat-label">Latency</span><span class="brain-stat-val" id="brainTime">0.0 s</span></div>
+            </div>
+            <div class="brain-stage-layout">
+              <div class="brain-canvas-wrapper">
+                <canvas id="brainCv" class="brain-canvas"></canvas>
+                <div class="brain-canvas-hint"><span>🖱️ Drag to rotate</span><span>•</span><span>🎯 Click node to inspect</span></div>
+              </div>
+              <div class="brain-inspector-panel">
+                <div class="brain-inspector-head"><div style="font-weight:600;font-size:13px;color:var(--text-main);display:flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Node Telemetry Inspector</div></div>
+                <div class="brain-inspector-body" id="brainInfo"><p class="muted">Click any node to inspect its state.</p></div>
+              </div>
+            </div>
+            <div class="brain-sim-strip">
+              <span class="brain-sim-label">Simulate Path:</span>
+              <button class="brain-sim-chip" onclick="runBrainSample('chat')">💬 Chat</button>
+              <button class="brain-sim-chip" onclick="runBrainSample('translate')">🌐 Translate</button>
+              <button class="brain-sim-chip" onclick="runBrainSample('summarize')">📝 Summarize</button>
+              <button class="brain-sim-chip" onclick="runBrainSample('rag')">📄 RAG</button>
+              <button class="brain-sim-chip" onclick="runBrainSample('survival')">🚨 Survival</button>
+              <button class="brain-sim-chip" onclick="runBrainSample('map')">🗺️ Map Intel</button>
+            </div>
+          </div>
+
+          <!-- SURVIVAL HUB -->
+          <div class="survival-hub" id="survivalHub">
+            <div class="crisis-alert-banner">
+              <div class="crisis-alert-left"><div class="crisis-pulse"></div><div><div class="crisis-alert-title">DISASTER RESPONSE & SURVIVAL COMMAND</div><div class="crisis-alert-desc">Zero Internet Needed • Standalone Offline Hub</div></div></div>
+              <button class="action-btn-sm" style="background:var(--red);" onclick="openStrobeSOS()">⚡ SOS STROBE</button>
+            </div>
+            <div class="survival-nav-tabs">
+              <button class="survival-tab-btn active" onclick="switchSurvivalTab('rations',this)">🧮 Water & Rations</button>
+              <button class="survival-tab-btn" onclick="switchSurvivalTab('power',this)">⚡ Solar & Power</button>
+              <button class="survival-tab-btn" onclick="switchSurvivalTab('beacon',this)">📡 SOS Beacon</button>
+              <button class="survival-tab-btn" onclick="switchSurvivalTab('radio',this)">📻 Radio Freq</button>
+              <button class="survival-tab-btn" onclick="switchSurvivalTab('bulletin',this)">📋 Mesh Bulletin</button>
+              <button class="survival-tab-btn" onclick="switchSurvivalTab('map',this)">🗺️ Tactical Map</button>
+              <button class="survival-tab-btn" onclick="switchSurvivalTab('vault',this)">📖 Survival Vault</button>
+            </div>
+
+            <!-- Panel 1: Rations -->
+            <div class="tool-panel active" id="panelRations">
+              <div style="font-weight:600;font-size:14px;color:var(--text-main);">💧 Emergency Water & Food Ration Planner</div>
+              <div class="form-grid">
+                <div class="form-field"><label>Adults</label><input type="number" id="ratAdults" value="2" min="1" oninput="calcRations()"></div>
+                <div class="form-field"><label>Children (&lt;12 yrs)</label><input type="number" id="ratChildren" value="1" min="0" oninput="calcRations()"></div>
+                <div class="form-field"><label>Days to Survive</label><input type="number" id="ratDays" value="7" min="1" oninput="calcRations()"></div>
+                <div class="form-field"><label>Climate</label><select id="ratClimate" onchange="calcRations()"><option value="1.0">Moderate (15–25°C)</option><option value="1.4">Hot (30°C+)</option><option value="1.2">Cold (&lt;5°C)</option></select></div>
+                <div class="form-field"><label>Activity</label><select id="ratActivity" onchange="calcRations()"><option value="1.0">Resting / Shelter</option><option value="1.3">Active</option><option value="1.6">Heavy Exertion</option></select></div>
+              </div>
+              <div class="form-grid" style="margin-top:4px;">
+                <div class="res-card"><span style="font-size:11px;text-transform:uppercase;color:var(--text-muted);">Total Potable Water</span><div class="res-val" id="resTotalWater">63 Liters</div><div style="font-size:11.5px;color:var(--text-faint);" id="resWaterBreakdown">Drinking: 44L • Cooking: 10L • Hygiene: 9L</div></div>
+                <div class="res-card"><span style="font-size:11px;text-transform:uppercase;color:var(--text-muted);">Total Calories</span><div class="res-val" id="resTotalCalories">42,000 kcal</div><div style="font-size:11.5px;color:var(--text-faint);" id="resCalorieDaily">Daily Group Total: 6,000 kcal/day</div></div>
+              </div>
+              <div style="background:var(--bg-input);padding:10px 12px;border-radius:8px;border:1px solid var(--border);font-size:12px;color:var(--text-muted);line-height:1.5;"><strong style="color:var(--coral);">Consumption Priority:</strong><br>1. <strong>First 48h:</strong> Perishable meats, dairy, opened packages.<br>2. <strong>Days 3–14:</strong> Canned foods, soups, fruits.<br>3. <strong>Long-term:</strong> Rice, oats, beans, honey, dry rations.</div>
+            </div>
+
+            <!-- Panel 2: Solar -->
+            <div class="tool-panel" id="panelPower">
+              <div style="font-weight:600;font-size:14px;color:var(--text-main);">⚡ Off-Grid Solar & Battery Budgeter</div>
+              <div class="form-grid">
+                <div class="form-field"><label>Solar Panel (Watts)</label><input type="number" id="pwrSolarWatts" value="100" min="0" oninput="calcPower()"></div>
+                <div class="form-field"><label>Sunlight Hours/Day</label><input type="number" id="pwrSunHours" value="5" min="0" max="14" step="0.5" oninput="calcPower()"></div>
+                <div class="form-field"><label>Battery (Ah @ 12V)</label><input type="number" id="pwrBatteryAh" value="50" min="5" oninput="calcPower()"></div>
+                <div class="form-field"><label>Battery Type</label><select id="pwrBatType" onchange="calcPower()"><option value="0.5">Lead-Acid (50%)</option><option value="0.8">AGM Deep Cycle (80%)</option><option value="0.9">LiFePO4 (90%)</option></select></div>
+              </div>
+              <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;">Essential Loads</div>
+              <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;">
+                <label style="cursor:pointer;"><input type="checkbox" id="devLaptop" checked onchange="calcPower()"> Laptop (45W×3h)</label>
+                <label style="cursor:pointer;"><input type="checkbox" id="devPhone" checked onchange="calcPower()"> 2 Phones (15W×2h)</label>
+                <label style="cursor:pointer;"><input type="checkbox" id="devLED" checked onchange="calcPower()"> LED (10W×5h)</label>
+                <label style="cursor:pointer;"><input type="checkbox" id="devRadio" checked onchange="calcPower()"> Radio (5W×6h)</label>
+              </div>
+              <div class="form-grid" style="margin-top:4px;">
+                <div class="res-card"><span style="font-size:11px;text-transform:uppercase;color:var(--text-muted);">Daily Energy Balance</span><div class="res-val" id="resPowerBalance">+175 Wh / day</div><div style="font-size:11.5px;color:var(--text-faint);" id="resPowerSub">Generation: 425 Wh • Load: 250 Wh</div></div>
+                <div class="res-card"><span style="font-size:11px;text-transform:uppercase;color:var(--text-muted);">Battery Autonomy (Zero Sun)</span><div class="res-val" id="resBatteryHours">28.8 Hours</div><div style="font-size:11.5px;color:var(--text-faint);" id="resBatteryWh">300 Wh usable reserve</div></div>
+              </div>
+            </div>
+
+            <!-- Panel 3: Beacon -->
+            <div class="tool-panel" id="panelBeacon">
+              <div style="font-weight:600;font-size:14px;color:var(--text-main);">📡 Optical & Audio Emergency Beacon</div>
+              <p style="font-size:12px;color:var(--text-muted);">Audio Morse code + high-visibility screen flashing for search teams.</p>
+              <div class="form-grid"><div class="form-field" style="grid-column:1/-1;"><label>Distress Message</label><input type="text" id="beaconText" value="SOS" style="text-transform:uppercase;letter-spacing:2px;font-weight:bold;"></div></div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <button class="action-btn-sm" onclick="startAudioBeacon()">🔊 Audio Morse</button>
+                <button class="action-btn-sm" style="background:var(--red);" onclick="openStrobeSOS()">⚡ Optical Beacon</button>
+                <button class="action-btn-sm sec" onclick="stopBeacon()">⏹ Stop</button>
+                <span id="beaconStatus" style="font-size:12px;color:var(--text-faint);">Idle</span>
+              </div>
+              <div style="background:var(--bg-input);padding:10px 12px;border-radius:8px;border:1px solid var(--border);font-size:12px;font-family:var(--font-mono);color:var(--coral);">Morse: <span id="morseCodeDisplay">... --- ...</span></div>
+            </div>
+
+            <!-- Panel 4: Radio -->
+            <div class="tool-panel" id="panelRadio">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div style="font-weight:600;font-size:14px;color:var(--text-main);">📻 Emergency Radio Directory</div>
+                <input type="text" id="radioFilter" placeholder="Search..." oninput="filterRadio()" style="padding:6px 10px;font-size:12px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px;color:var(--text-main);outline:none;">
+              </div>
+              <div class="radio-table-wrapper"><table class="radio-tbl"><thead><tr><th>Band</th><th>Frequency</th><th>Use</th></tr></thead><tbody id="radioTbody">
+                <tr><td>VHF Marine</td><td><strong>156.800 MHz (Ch 16)</strong></td><td>Maritime Distress</td></tr>
+                <tr><td>Aviation Guard</td><td><strong>121.500 MHz AM</strong></td><td>Civilian Emergency</td></tr>
+                <tr><td>HAM 2m</td><td><strong>146.520 MHz FM</strong></td><td>Simplex Calling</td></tr>
+                <tr><td>HAM 70cm</td><td><strong>446.000 MHz FM</strong></td><td>UHF Emergency</td></tr>
+                <tr><td>CB Radio</td><td><strong>27.065 MHz (Ch 9)</strong></td><td>Emergency Assistance</td></tr>
+                <tr><td>CB Radio</td><td><strong>27.185 MHz (Ch 19)</strong></td><td>Highway Traffic</td></tr>
+                <tr><td>FRS/GMRS</td><td><strong>462.5625 MHz (Ch 1)</strong></td><td>Walkie-Talkie</td></tr>
+                <tr><td>NOAA Weather</td><td><strong>162.400–162.550 MHz</strong></td><td>Weather Broadcasts</td></tr>
+              </tbody></table></div>
+            </div>
+
+            <!-- Panel 5: Bulletin -->
+            <div class="tool-panel" id="panelBulletin">
+              <div style="font-weight:600;font-size:14px;color:var(--text-main);">📋 Off-Grid Community Bulletin Board</div>
+              <div style="font-size:12px;color:var(--text-muted);background:var(--bg-input);padding:8px 12px;border-radius:8px;border:1px solid var(--border);">Anyone on this laptop's Wi-Fi hotspot can post and read emergency notices without internet.</div>
+              <div class="form-grid">
+                <div class="form-field"><label>Name</label><input type="text" id="bName" placeholder="e.g. Chandu"></div>
+                <div class="form-field"><label>Category</label><select id="bCategory"><option value="SOS">🚨 SOS</option><option value="Medical">💊 Medical</option><option value="Resource">💧 Resource</option><option value="Shelter">🏠 Shelter</option><option value="Info">ℹ Info</option></select></div>
+                <div class="form-field"><label>Location</label><input type="text" id="bLocation" placeholder="e.g. Sector 4"></div>
+                <div class="form-field"><label>Contact</label><input type="text" id="bContact" placeholder="e.g. Walkie Ch 1"></div>
+              </div>
+              <div class="form-field"><label>Message</label><textarea id="bMessage" rows="2" placeholder="Describe situation..."></textarea></div>
+              <div style="display:flex;justify-content:flex-end;"><button class="action-btn-sm" onclick="postBulletin()">Post Bulletin</button></div>
+              <div style="font-weight:600;font-size:12px;color:var(--text-faint);text-transform:uppercase;margin-top:8px;">Recent Posts</div>
+              <div id="bulletinFeed" style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;"><div style="font-size:12.5px;color:var(--text-faint);">Loading...</div></div>
+            </div>
+
+            <!-- Panel 6: Survival Vault -->
+            <div class="tool-panel" id="panelVault">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div>
+                  <div style="font-weight:600;font-size:14px;color:var(--text-main);">📖 Offline Survival Handbook</div>
+                  <p style="font-size:12px;color:var(--text-muted);margin:0;">Instant protocols for bleeding, water purification, CPR & more.</p>
+                </div>
+                <a href="/api/survival/handbook" download="Offline_Disaster_Survival_Handbook.md" class="action-btn-sm" style="display:inline-flex; align-items:center; gap:6px; text-decoration:none;">📥 Download Guide (.md)</a>
+              </div>
+              <div id="survivalVaultAccordion" style="margin-top:12px;"><div style="font-size:12.5px;color:var(--text-faint);">Loading...</div></div>
+            </div>
+
+            <!-- Panel 7: Tactical Survival Map -->
+            <div class="tool-panel" id="panelMap">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div style="font-weight:600;font-size:14px;color:var(--text-main);">🗺️ Off-Grid Tactical Map & Satellite Radar</div>
+                <button class="action-btn-sm" onclick="setMode('map')">Expand Full World Map ↗</button>
+              </div>
+              <div style="font-size:12px;color:var(--text-muted);background:var(--bg-input);padding:8px 12px;border-radius:8px;border:1px solid var(--border);">
+                Live satellite, street, and topographic survival map. Plot shelter, water sources, evacuation zones, and danger perimeters offline.
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="action-btn-sm sec" onclick="SurvivalMap.locateUser(true)">🎯 Locate My GPS</button>
+                <button class="action-btn-sm sec" onclick="SurvivalMap.addWaypoint('shelter')">+ 🏠 Mark Shelter</button>
+                <button class="action-btn-sm sec" onclick="SurvivalMap.addWaypoint('water')">+ 💧 Mark Water</button>
+                <button class="action-btn-sm sec" onclick="SurvivalMap.addWaypoint('medical')">+ 🏥 Mark Medical</button>
+                <button class="action-btn-sm" style="background:var(--red);" onclick="SurvivalMap.addPerimeter(2000)">⚠️ 2km Hazard Ring</button>
+              </div>
+              <div style="width:100%; height:380px; border-radius:10px; overflow:hidden; border:1px solid var(--border); position:relative;">
+                <div id="survivalHubMapCv" style="width:100%; height:100%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TACTICAL FULL WORLD MAP HUB -->
+          <div class="world-map-hub" id="worldMapHub" style="display:none;">
+            <!-- Header Card with Search & GPS -->
+            <div class="map-header-card">
+              <div class="map-search-row">
+                <input type="text" id="mapSearchInput" class="map-search-input" placeholder="Search city, landmark or enter coordinates (e.g. 13.0827, 80.2707)..." onkeydown="if(event.key==='Enter')SurvivalMap.searchLocation(this.value)">
+                <button class="map-search-btn" onclick="SurvivalMap.searchLocation(document.getElementById('mapSearchInput').value)">Search Map</button>
+                <button class="action-btn-sm" style="background:#2563eb;" onclick="SurvivalMap.locateUser(true)" title="Center on GPS position">🎯 GPS</button>
+              </div>
+            </div>
+
+            <!-- Layer & Tactical Controls Bar -->
+            <div class="map-control-strip">
+              <div class="map-layers-group">
+                <button class="map-layer-btn active" data-layer="google_hybrid" onclick="SurvivalMap.setLayer('google_hybrid')">🛰️ Google Earth</button>
+                <button class="map-layer-btn" data-layer="google_sat" onclick="SurvivalMap.setLayer('google_sat')">🌍 Pure Satellite</button>
+                <button class="map-layer-btn" data-layer="google_terrain" onclick="SurvivalMap.setLayer('google_terrain')">⛰️ 3D Terrain</button>
+                <button class="map-layer-btn" data-layer="google_streets" onclick="SurvivalMap.setLayer('google_streets')">🗺️ Streets</button>
+                <button class="map-layer-btn" data-layer="offline" onclick="SurvivalMap.setLayer('offline')">🛡️ Offline Vector</button>
+              </div>
+
+              <div class="map-tools-group">
+                <button class="map-tool-btn" onclick="SurvivalMap.routeToNearest('hospital')" title="Find & route to nearest hospital" style="border-color:rgba(239,68,68,0.4); color:#f87171; font-weight:600;">🏥 Nearest Hospital</button>
+                <button class="map-tool-btn" onclick="SurvivalMap.routeToNearest('shelter')" title="Find & route to nearest emergency shelter" style="border-color:rgba(56,189,248,0.4); color:#38bdf8; font-weight:600;">🏠 Nearest Shelter</button>
+                <button class="map-tool-btn" id="mapTrackBtn" onclick="MapIntel.toggleTracking()" title="Record live GPS track and export GPX" style="border-color:rgba(34,197,94,0.45); color:#4ade80; font-weight:600;">⏺ Start Track</button>
+                <button class="map-tool-btn" id="mapSyncOfflineBtn" onclick="SurvivalMap.syncOfflineArea(15)" title="Download all real hospitals, clinics, pharmacies, shelters, police, water & fuel within 15 km for 100% offline use" style="border-color:rgba(34,197,94,0.45); color:#4ade80; font-weight:600;">⬇ Save Area Offline</button>
+                <button class="map-tool-btn" id="miCompassModeBtn" onclick="MapIntel.toggleCompassMode()" title="Toggle North-Up / Heading-Up mode">🧭 North-Up</button>
+                <button class="map-tool-btn" id="mapRouteBtn" onclick="SurvivalMap.toggleRoutingMode()" title="Choose a destination; route starts from GPS or map center">🛣️ Route Mode</button>
+                <button class="map-tool-btn" onclick="SurvivalMap.addWaypoint('shelter')" title="Mark Safe Shelter">+ 🏠 Shelter</button>
+                <button class="map-tool-btn" onclick="SurvivalMap.addWaypoint('water')" title="Mark Water Source">+ 💧 Water</button>
+                <button class="map-tool-btn" onclick="SurvivalMap.addWaypoint('medical')" title="Mark Medical Aid">+ 🏥 Medical</button>
+                <button class="map-tool-btn" onclick="SurvivalMap.addWaypoint('sos')" title="Mark SOS Landing Zone">+ 🚨 SOS LZ</button>
+                <button class="map-tool-btn" onclick="SurvivalMap.addWaypoint('hazard')" title="Mark Danger Zone">+ ⚠️ Hazard</button>
+                <button class="map-tool-btn" onclick="SurvivalMap.addPerimeter(2000)" title="Draw 2km evacuation radius">⭕ 2km Ring</button>
+                <button class="map-tool-btn" id="mapMeasureBtn" onclick="SurvivalMap.toggleMeasure()" title="Measure straight distance & bearing">📏 Measure</button>
+                <button class="map-tool-btn" onclick="SurvivalMap.clearRoute(); SurvivalMap.clearPerimeters();" title="Clear routes and perimeter rings">🗑️ Clear</button>
+              </div>
+            </div>
+
+            <!-- Map Viewport -->
+            <div class="map-canvas-container">
+              <div id="worldMapCv"></div>
+
+              <div class="map-compass" aria-label="Compass showing north">
+                <div class="map-compass-label" id="mapCompassHeading">N · --°</div>
+                <div class="map-compass-dial"><span class="compass-tick"></span><span class="compass-north">N</span><span class="compass-needle" id="mapCompassNeedle"></span></div>
+                <button class="map-compass-enable" id="mapCompassEnable" onclick="SurvivalMap.enableCompass()" title="Enable device heading sensor">Enable live heading</button>
+              </div>
+
+              <!-- Top Left HUD Badges -->
+              <div class="map-hud-topleft">
+                <div class="map-hud-pill" id="mapStatusText">GPS Ready · Offline Mode</div>
+                <div class="map-hud-pill" id="miTrackLive" style="display:none; color:#4ade80; border-color:rgba(34,197,94,0.5);">● REC</div>
+                <div class="map-hud-pill" id="mapOfflineNotice" style="display:none; color:var(--amber);">⚡ Offline Vector Fallback Active</div>
+              </div>
+
+              <!-- Turn-by-Turn Offline Routing HUD -->
+              <div class="map-nav-hud" id="mapNavHud">
+                <div class="map-nav-header">
+                  <div>
+                    <span style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); font-weight: 700;">Route Guidance</span>
+                    <div class="map-nav-dest" id="mapNavDestName">Destination</div>
+                  </div>
+                  <button class="map-nav-close" onclick="SurvivalMap.clearRoute()" title="Close route">&times;</button>
+                </div>
+                <div class="map-nav-metrics">
+                  <div class="nav-metric-box">
+                    <div class="nav-metric-lbl">Distance</div>
+                    <div class="nav-metric-val" id="mapNavDistance">0.0 km</div>
+                  </div>
+                  <div class="nav-metric-box">
+                    <div class="nav-metric-lbl">Est. Travel</div>
+                    <div class="nav-metric-val" id="mapNavTime">🚶 0m · 🚗 0m</div>
+                  </div>
+                  <div class="nav-metric-box" style="grid-column: span 2;">
+                    <div class="nav-metric-lbl">Bearing / Heading</div>
+                    <div class="nav-metric-val" id="mapNavBearing">0° N</div>
+                  </div>
+                </div>
+                <div class="map-nav-steps" id="mapNavSteps">
+                  <!-- Steps injected dynamically -->
+                </div>
+                <div class="map-nav-actions">
+                  <button class="map-nav-ai-btn" onclick="SurvivalMap.briefAIOnRoute()">💬 Brief AI on Route</button>
+                  <button class="map-nav-clear-btn" onclick="SurvivalMap.clearRoute()">Clear</button>
+                </div>
+              </div>
+
+              <!-- Bottom HUD Overlays -->
+              <div class="map-hud-bottom">
+                <div class="map-hud-coords" id="mapHudCoords"><span>LAT:</span> <strong>0.00000° N</strong> &nbsp;|&nbsp; <span>LON:</span> <strong>0.00000° E</strong></div>
+                <div class="map-hud-measure" id="mapMeasureOutput"></div>
+              </div>
+            </div>
+
+            <!-- Field & Survival Intelligence Workspace (Phases 1-5) -->
+            <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:14px 16px;">
+              <div class="mi-tabs-bar">
+                <button class="mi-tab-btn active" data-tab="nearby" onclick="MapIntel.switchDrawerTab('nearby')">🏥 Nearby Resources</button>
+                <button class="mi-tab-btn" data-tab="waypoints" onclick="MapIntel.switchDrawerTab('waypoints')">📍 Waypoints</button>
+                <button class="mi-tab-btn" data-tab="hazards" onclick="MapIntel.switchDrawerTab('hazards')">⚠️ Hazards</button>
+                <button class="mi-tab-btn" data-tab="tracks" onclick="MapIntel.switchDrawerTab('tracks')">🛰️ GPS Tracks</button>
+                <button class="mi-tab-btn" data-tab="routes" onclick="MapIntel.switchDrawerTab('routes')">🛣️ Routes</button>
+                <button class="mi-tab-btn" data-tab="notes" onclick="MapIntel.switchDrawerTab('notes')">📓 Field Notebook</button>
+                <button class="mi-tab-btn" data-tab="offline" onclick="MapIntel.switchDrawerTab('offline')">📦 Offline Regions</button>
+              </div>
+
+              <!-- Pane: Nearby Resources (Phase 3) -->
+              <div class="mi-tab-pane" id="miPane_nearby" style="display:flex;">
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="mi-cat-chip active" data-cat="hospital" onclick="MapIntel.filterNearby('hospital')">🏥 Hospitals</button>
+                  <button class="mi-cat-chip" data-cat="clinic" onclick="MapIntel.filterNearby('clinic')">🩺 Clinics</button>
+                  <button class="mi-cat-chip" data-cat="pharmacy" onclick="MapIntel.filterNearby('pharmacy')">💊 Pharmacies</button>
+                  <button class="mi-cat-chip" data-cat="shelter" onclick="MapIntel.filterNearby('shelter')">🏠 Shelters</button>
+                  <button class="mi-cat-chip" data-cat="water" onclick="MapIntel.filterNearby('water')">💧 Water</button>
+                  <button class="mi-cat-chip" data-cat="grocery" onclick="MapIntel.filterNearby('grocery')">🛒 Food</button>
+                  <button class="mi-cat-chip" data-cat="fuel" onclick="MapIntel.filterNearby('fuel')">⛽ Fuel</button>
+                  <button class="mi-cat-chip" data-cat="police" onclick="MapIntel.filterNearby('police')">🚓 Police</button>
+                  <button class="mi-cat-chip" data-cat="fire_station" onclick="MapIntel.filterNearby('fire_station')">🚒 Fire</button>
+                </div>
+                <div id="miNearbyList" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
+              </div>
+
+              <!-- Pane: Waypoints Manager (Phase 4A) -->
+              <div class="mi-tab-pane" id="miPane_waypoints">
+                <div class="mi-inline-form">
+                  <input id="miWpName" placeholder="Waypoint name (e.g. Safe House)" style="flex:1; min-width:140px;">
+                  <select id="miWpCat">
+                    <option value="home">Home</option>
+                    <option value="shelter">Shelter</option>
+                    <option value="hospital">Hospital</option>
+                    <option value="water">Water</option>
+                    <option value="food">Food</option>
+                    <option value="vehicle">Vehicle</option>
+                    <option value="meeting">Meeting Point</option>
+                    <option value="emergency">Emergency</option>
+                    <option value="custom" selected>Custom</option>
+                  </select>
+                  <input id="miWpNotes" placeholder="Notes..." style="flex:1; min-width:120px;">
+                  <button class="action-btn-sm" onclick="MapIntel.addWaypoint()">+ Save at GPS</button>
+                  <a class="action-btn-sm sec" style="text-decoration:none;" href="/api/map/waypoints/geojson" download="chandu_waypoints.geojson">⬇ GeoJSON</a>
+                </div>
+                <input id="miWpSearch" placeholder="Search saved waypoints..." oninput="MapIntel.loadWaypoints()" style="background:var(--bg-input); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:6px 10px; font-size:12px;">
+                <div id="miWaypointsList" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;"></div>
+                <div class="map-wp-list" id="mapWaypointList" style="margin-top:6px;"></div>
+              </div>
+
+              <!-- Pane: Structured Hazard Zones (Phase 3D) -->
+              <div class="mi-tab-pane" id="miPane_hazards">
+                <div class="mi-inline-form">
+                  <select id="miHazType">
+                    <option value="flood">🌊 Flood Zone</option>
+                    <option value="fire">🔥 Fire Zone</option>
+                    <option value="road_closure">🚧 Road Closure</option>
+                    <option value="landslide">⛰️ Landslide</option>
+                    <option value="restricted">⛔ Restricted Zone</option>
+                    <option value="custom">⚠️ Custom Hazard</option>
+                  </select>
+                  <select id="miHazSev">
+                    <option value="high">High Severity</option>
+                    <option value="moderate" selected>Moderate Severity</option>
+                    <option value="low">Low Severity</option>
+                  </select>
+                  <input id="miHazRadius" type="number" value="300" min="50" max="10000" style="width:90px;" title="Radius in meters">
+                  <input id="miHazNotes" placeholder="Hazard details..." style="flex:1; min-width:140px;">
+                  <button class="action-btn-sm" style="background:#dc2626;" onclick="MapIntel.addHazard()">+ Mark Hazard</button>
+                </div>
+                <div id="miHazardsList" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;"></div>
+              </div>
+
+              <!-- Pane: GPS Tracks (Phase 1C) -->
+              <div class="mi-tab-pane" id="miPane_tracks">
+                <div id="miTracksList" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
+              </div>
+
+              <!-- Pane: Route History (Phase 4C) -->
+              <div class="mi-tab-pane" id="miPane_routes">
+                <div id="miRoutesList" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
+              </div>
+
+              <!-- Pane: Personal Field Notebook (Phase 4B) -->
+              <div class="mi-tab-pane" id="miPane_notes">
+                <div class="mi-inline-form">
+                  <input id="miNoteLoc" placeholder="Location name (e.g. Kayar Junction)" style="flex:1; min-width:140px;">
+                  <input id="miNoteObs" placeholder="Observation (e.g. Road flooded / bridge intact)..." style="flex:2; min-width:180px;">
+                  <button class="action-btn-sm" onclick="MapIntel.addNote()">+ Log Note</button>
+                </div>
+                <div id="miNotesList" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;"></div>
+              </div>
+
+              <!-- Pane: Offline Regions Manager (Phase 2) -->
+              <div class="mi-tab-pane" id="miPane_offline">
+                <div class="mi-inline-form">
+                  <input id="miRegionName" placeholder="Region name (e.g. Chennai North)" style="flex:1; min-width:140px;">
+                  <select id="miRegionRadius">
+                    <option value="5">5 km radius</option>
+                    <option value="15" selected>15 km radius</option>
+                    <option value="25">25 km radius</option>
+                  </select>
+                  <button class="action-btn-sm" id="miRegionBtn" onclick="MapIntel.downloadCustomRegion()">⬇ Download Region POIs</button>
+                </div>
+                <div id="miRegionsList" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;"></div>
+              </div>
+
+              <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <input id="miCustomMapPrompt" placeholder="Ask AI anything about this map/area (e.g. closest pharmacy, flood hazards, my notes)..." onkeydown="if(event.key==='Enter')MapIntel.askAiAreaBrief('miCustomMapPrompt')" style="flex:1; min-width:220px; background:var(--bg-input); border:1px solid var(--border); color:var(--text-main); border-radius:8px; padding:8px 12px; font-size:12.5px;">
+                <button class="action-btn-sm" onclick="MapIntel.askAiAreaBrief('miCustomMapPrompt')">💬 Ask Map AI</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RESEARCH HUB -->
+          <div class="research-hub" id="researchHub" style="display:none; width:100%; flex-direction:column; gap:16px;">
+            <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                <div>
+                  <div style="font-weight:700; font-size:15px; color:var(--text-main); display:flex; align-items:center; gap:8px;">🔬 Dual-Mode Research Workspace</div>
+                  <div style="font-size:12px; color:var(--text-muted);" id="researchStatusText">Checking connectivity...</div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button class="action-btn-sm" id="btnResearchOffline" onclick="switchResearchTab('offline')">📁 Offline Vault</button>
+                  <button class="action-btn-sm sec" id="btnResearchOnline" onclick="switchResearchTab('online')">🌐 Live Web Search</button>
+                  <button class="action-btn-sm sec" onclick="openSavePageModal()">+ Save Article</button>
+                </div>
+              </div>
+
+              <!-- Search Bar -->
+              <div style="display:flex; gap:8px; margin-bottom:12px;">
+                <input type="text" id="researchSearchInput" class="map-search-input" style="flex:1;" placeholder="Search offline research database or web..." onkeydown="if(event.key==='Enter')executeResearchSearch()">
+                <button class="action-btn-sm" onclick="executeResearchSearch()">Search</button>
+              </div>
+
+              <!-- Results Area -->
+              <div id="researchResultsList" style="display:flex; flex-direction:column; gap:10px; max-height:480px; overflow-y:auto;">
+                <div style="font-size:12.5px; color:var(--text-faint);">Enter a keyword or topic above to search saved articles and intelligence.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPOSER DOCK -->
+    <div class="composer-dock">
+      <div class="composer-box">
+        <div class="composer-top-row">
+          <span class="composer-model-dot"></span>
+          <span class="composer-model-label" id="composerModelLabel">gemma3:4b session</span>
+          <span class="composer-shortcut-hint">⌘ ↵ to send</span>
+          <button class="composer-collapse-btn" type="button" onclick="toggleComposer(false)" title="Collapse message box" aria-label="Collapse message box">⌄</button>
+        </div>
+        <div class="image-prompt-bar" id="imagePromptBar">
+          <input class="image-prompt-input" id="imagePromptInput" type="search" placeholder="Describe an image to generate…" onkeydown="if(event.key==='Enter'){event.preventDefault();generateImageFromPrompt();}">
+          <button class="image-prompt-submit" onclick="generateImageFromPrompt()">Generate</button>
+        </div>
+        <div class="lang-toggle-bar" id="langBar" style="flex-wrap:wrap; gap:6px;">
+          <span>Target language:</span>
+          <button class="lang-chip" data-lang="English" onclick="setLang('English')">English</button>
+          <button class="lang-chip active" data-lang="Tamil" onclick="setLang('Tamil')">Tamil (தமிழ்)</button>
+          <button class="lang-chip" data-lang="Hindi" onclick="setLang('Hindi')">Hindi (हिन्दी)</button>
+          <button class="lang-chip" data-lang="Telugu" onclick="setLang('Telugu')">Telugu (తెలుగు)</button>
+          <button class="lang-chip" data-lang="Malayalam" onclick="setLang('Malayalam')">Malayalam (മലയാളം)</button>
+          <button class="lang-chip" data-lang="Japanese" onclick="setLang('Japanese')">Japanese (日本語)</button>
+          <button class="lang-chip" data-lang="Mandarin" onclick="setLang('Mandarin')">Mandarin (中文)</button>
+          <button class="lang-chip active" id="btnAutoSpeakTranslate" onclick="toggleAutoSpeakTranslate()" title="Automatically speak translated output aloud in target language" style="margin-left:auto;">🔊 Auto-Speak: ON</button>
+        </div>
+        <div class="composer-input-row">
+          <textarea class="composer-textarea" id="promptInput" rows="1" placeholder="Ask anything, or start with an idea..." oninput="autoGrow(this)"></textarea>
+        </div>
+        <div class="composer-actions">
+          <button class="composer-action-btn" title="Attach files" onclick="document.getElementById('fileUpload').click()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button class="composer-action-btn" id="micBtn" title="Voice Input (Offline Whisper STT)" onclick="toggleVoiceRecording()">
+            <svg id="micIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+          <button class="image-gen-toggle" type="button" title="Open image generation" onclick="toggleImagePromptBar()" aria-label="Open image prompt">🎨</button>
+          <div class="composer-mode-pill" id="composerModePill" onclick="cycleComposerMode()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span id="composerModeText">Reasoning</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <button class="composer-action-btn" title="Tactical World Map & Pin GPS" onclick="openMapAndPin()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          </button>
+          <button class="send-round-btn" id="sendBtn" onclick="handleSend()" title="Send">
+            <svg id="sendIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="composer-footer">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Your conversations stay on this device.
+      </div>
+      <div class="bottom-mode-switcher">
+        <button class="bottom-mode-icon active" data-mode="chat" onclick="setMode('chat')" title="Chat">💬</button>
+        <button class="bottom-mode-icon" data-mode="translate" onclick="setMode('translate')" title="Translate">🌐</button>
+        <button class="bottom-mode-icon" data-mode="summarize" onclick="setMode('summarize')" title="Summarize">📝</button>
+        <button class="bottom-mode-icon" data-mode="rag" onclick="setMode('rag')" title="Ask Docs">📄</button>
+        <button class="bottom-mode-icon" data-mode="map" onclick="setMode('map')" title="World Map">🗺️</button>
+      </div>
+      <button class="composer-expand-btn" type="button" onclick="toggleComposer(true)" title="Open message box" aria-label="Open message box">⌕</button>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="right-panel" id="rightPanel">
+    <!-- Phase 6: Context-Aware MAP INTELLIGENCE Panel (auto-shown in World Map mode) -->
+    <div id="mapIntelligencePanel" style="display:none; flex-direction:column; gap:12px; flex:1; overflow-y:auto; padding-right:2px;">
+      <div class="rp-header" style="margin-bottom:0;">
+        <span class="rp-title">Map Intelligence</span>
+        <button class="rp-menu-btn" onclick="MapIntel.refreshAll()" title="Refresh map telemetry">↻</button>
+      </div>
+
+      <div class="rp-section">
+        <div class="rp-section-header" style="margin-bottom:8px;">
+          <span class="rp-section-title">Live GPS Telemetry</span>
+          <span style="font-size:11px;display:flex;align-items:center;gap:5px;color:var(--text-main);"><span id="miGpsDot" class="status-dot green"></span><span id="miGpsStatus">Standby</span></span>
+        </div>
+        <div class="mi-coord-bar">
+          <div class="mi-coord-val"><span id="miGpsLat">--</span> · <span id="miGpsLon">--</span></div>
+          <button id="miCopyCoordBtn" class="mi-copy-icon" onclick="MapIntel.copyCoords()" title="Copy coordinates">📋 Copy</button>
+        </div>
+        <div class="mi-stat-grid">
+          <div class="mi-stat-tile"><span class="mi-stat-lbl">Accuracy</span><span class="mi-stat-num" id="miGpsAcc">--</span></div>
+          <div class="mi-stat-tile"><span class="mi-stat-lbl">Speed</span><span class="mi-stat-num coral" id="miGpsSpeed">0 km/h</span></div>
+          <div class="mi-stat-tile"><span class="mi-stat-lbl">Heading</span><span class="mi-stat-num" id="miGpsHeading">--</span></div>
+          <div class="mi-stat-tile"><span class="mi-stat-lbl">Altitude</span><span class="mi-stat-num" id="miGpsAlt">N/A</span></div>
+        </div>
+        <div style="margin-top:8px; font-size:10.5px; color:var(--text-faint); display:flex; justify-content:space-between;">
+          <span>Last GPS fix</span>
+          <span style="font-family:var(--font-mono);" id="miGpsTime">--</span>
+        </div>
+      </div>
+
+      <div class="rp-section">
+        <div class="rp-section-header" style="margin-bottom:8px;">
+          <span class="rp-section-title">Nearby Resources · 12 km</span>
+          <span class="rp-live-badge">Offline</span>
+        </div>
+        <div id="miRpNearby">
+          <div style="font-size:11.5px; color:var(--text-faint);">Loading local POIs…</div>
+        </div>
+      </div>
+
+      <div class="rp-section">
+        <div class="rp-section-header" style="margin-bottom:6px;">
+          <span class="rp-section-title">Ask Map AI</span>
+          <span style="font-size:10.5px; color:var(--green);" id="miRpCoverage">Preloaded DB</span>
+        </div>
+        <input id="miRpCustomPrompt" placeholder="Ask about hospitals, hazards, routes..." onkeydown="if(event.key==='Enter')MapIntel.askAiAreaBrief('miRpCustomPrompt')" style="width:100%; background:rgba(16,15,14,0.6); border:1px solid rgba(255,255,255,0.1); color:var(--text-main); border-radius:9px; padding:8px 10px; font-size:12px; outline:none;">
+        <button class="action-btn-sm" style="width:100%; margin-top:8px; padding:8px 10px; border-radius:9px;" onclick="MapIntel.askAiAreaBrief('miRpCustomPrompt')">💬 Ask Grounded AI</button>
+      </div>
+    </div>
+
+    <!-- Default Right Panel (Chat / Translate / RAG / Survival) -->
+    <div id="defaultRightPanel" style="display:flex; flex-direction:column; gap:16px; flex:1;">
+    <div class="rp-header">
+      <span class="rp-title">At a Glance</span>
+      <button class="rp-menu-btn">···</button>
+    </div>
+
+    <div class="status-card">
+      <div class="status-card-header">
+        <svg class="status-graph" viewBox="0 0 80 40" fill="none">
+          <polyline points="0,35 10,28 20,30 30,18 40,22 50,12 60,15 70,8 80,10" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+          <circle cx="80" cy="10" r="3" fill="currentColor"/>
+        </svg>
+        <span class="status-badge">● All Systems Normal</span>
+      </div>
+      <h2>Ready when<br>you are.</h2>
+      <p>Your workspace is running locally.<br>Nothing leaves this device.</p>
+      <div class="status-row">
+        <span class="status-row-label">Local · Permanent</span>
+        <span class="status-row-val"><span class="status-dot green"></span> Active</span>
+      </div>
+    </div>
+
+    <div class="rp-section">
+      <div class="rp-section-header">
+        <span class="rp-section-title">Operation</span>
+        <span class="rp-live-badge">Live</span>
+      </div>
+      <div class="op-row"><span class="op-label">Model</span><span class="op-val" id="rpModel">gemma3:4b</span></div>
+      <div class="op-row"><span class="op-label">Response speed</span><span class="op-val highlight" id="rpSpeed">19.2 <span style="font-size:10px;color:var(--text-faint);">tok/s</span></span></div>
+      <div class="op-row"><span class="op-label">Session time</span><span class="op-val" id="rpSession">00:00:00</span></div>
+    </div>
+
+    <div class="rp-section">
+      <div class="rp-section-header">
+        <span class="rp-section-title">Your Memory</span>
+        <button class="rp-menu-btn" style="font-size:14px;" onclick="openMemoryModal()" title="Open Long-Term Memory Manager">↗</button>
+      </div>
+      <div class="memory-bar"><div class="memory-fill" id="memoryFill" style="width:35%;"></div></div>
+      <div class="mem-row"><span class="mem-label" id="memSources">0 sources</span><span class="mem-val" id="memCountLabel">3 facts stored</span></div>
+      <div class="mem-chips" id="memChipsContainer">
+        <span class="mem-chip" onclick="openMemoryModal()">Long-Term Facts</span>
+        <span class="mem-chip" onclick="openMemoryModal()">Projects</span>
+      </div>
+    </div>
+
+    <div class="privacy-note">
+      <div class="privacy-icon">🔒</div>
+      <div class="privacy-text">
+        <strong>A note on privacy</strong>
+        Your words stay on this device. Always.
+      </div>
+    </div>
+    </div><!-- /defaultRightPanel -->
+
+    <div class="rp-footer">Chandu AI Lab &nbsp;·&nbsp; Build 0.4.2 &nbsp;·&nbsp; <span style="color:var(--green);">●</span> Online</div>
+  </aside>
+</div>
+
+<!-- STROBE OVERLAY -->
+<div class="beacon-strobe-overlay" id="beaconStrobeOverlay">
+  <div style="font-size:26px;font-weight:bold;color:var(--red);letter-spacing:2px;text-align:center;">🚨 OPTICAL SOS BEACON ACTIVE 🚨</div>
+  <div style="font-size:18px;color:#fff;font-family:var(--font-mono);" id="strobeMorseText">... --- ...</div>
+  <button class="stop-beacon-floating-btn" onclick="closeStrobeSOS()">STOP EMERGENCY BEACON</button>
+</div>
+
+<!-- SECURITY & PRIVACY MODAL -->
+<div class="app-modal-overlay" id="securityModal">
+  <div class="app-modal">
+    <div class="app-modal-head">
+      <div class="app-modal-title">🛡️ Security & Privacy Center</div>
+      <button class="app-modal-close" onclick="closeSecurityModal()">&times;</button>
+    </div>
+    <div class="app-modal-body">
+      <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:12px;">
+        <div style="font-weight:600; color:var(--green); margin-bottom:4px; display:flex; align-items:center; gap:6px;">
+          <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--green);"></span> 100% Offline & Private
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); line-height:1.4;">Zero telemetry, zero external cloud analytics. All models, vectors, memory, and chat history remain physically confined to this pendrive/machine.</div>
+      </div>
+
+      <div style="background:var(--bg-input); border:1px solid var(--border); border-radius:10px; padding:12px;">
+        <div style="font-weight:600; margin-bottom:6px;">🔒 Session PIN Protection</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="password" id="secPinInput" placeholder="4-digit PIN" maxlength="8" style="width:110px; padding:6px 10px; border-radius:6px; background:var(--bg-main); border:1px solid var(--border); color:var(--text-main); font-size:13px; text-align:center;">
+          <button class="action-btn-sm" onclick="handleSetPin()">Set PIN</button>
+          <button class="action-btn-sm sec" onclick="handleRemovePin()">Remove</button>
+          <button class="action-btn-sm" style="background:#2563eb; margin-left:auto;" onclick="lockSessionNow()">🔒 Lock Now</button>
+        </div>
+        <div id="secPinStatus" style="font-size:11.5px; color:var(--text-faint); margin-top:6px;">Checking PIN status...</div>
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-weight:600;">📋 Audit Log Records</span>
+          <button class="msg-action-btn" onclick="refreshAuditLogs()">Refresh</button>
+        </div>
+        <div id="secAuditLogList" style="max-height:150px; overflow-y:auto; background:var(--bg-main); border:1px solid var(--border); border-radius:8px; padding:8px; font-family:var(--font-mono); font-size:11px; display:flex; flex-direction:column; gap:4px;">
+          Loading audit records...
+        </div>
+      </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div style="font-size:12px; color:var(--red);">Emergency Data Wipe</div>
+        <div style="display:flex; gap:8px;">
+          <select id="wipeScopeSelect" style="background:var(--bg-main); border:1px solid var(--border); color:var(--text-main); border-radius:6px; padding:4px 8px; font-size:12px;">
+            <option value="conversations">Chat History Only</option>
+            <option value="uploads">Uploaded Files & Vectors</option>
+            <option value="memory">Long-Term Memory Facts</option>
+            <option value="all">Wipe Everything</option>
+          </select>
+          <button class="action-btn-sm" style="background:var(--red);" onclick="handleWipeData()">Wipe</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MEMORY MANAGER MODAL -->
+<div class="app-modal-overlay" id="memoryModal">
+  <div class="app-modal">
+    <div class="app-modal-head">
+      <div class="app-modal-title">🧠 Long-Term Memory & Intelligence</div>
+      <button class="app-modal-close" onclick="closeMemoryModal()">&times;</button>
+    </div>
+    <div class="app-modal-body">
+      <p style="font-size:12px; color:var(--text-muted); margin:0;">Chandu AI Lab persists key facts, profile details, and tactical notes locally across restarts.</p>
+      
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="newFactInput" placeholder="Add custom persistent fact (e.g. Blood type O+, Base Camp Sector 4)..." style="flex:1; padding:6px 10px; border-radius:6px; background:var(--bg-input); border:1px solid var(--border); color:var(--text-main); font-size:12.5px;" onkeydown="if(event.key==='Enter')handleAddFact()">
+        <button class="action-btn-sm" onclick="handleAddFact()">Add Fact</button>
+      </div>
+
+      <div style="font-weight:600; font-size:12.5px;">Stored Knowledge & Facts</div>
+      <div id="memoryFactsList" style="max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:8px;">
+        Loading facts...
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COMPARE DOCS MODAL -->
+<div class="app-modal-overlay" id="compareDocsModal">
+  <div class="app-modal" style="max-width:680px;">
+    <div class="app-modal-head">
+      <div class="app-modal-title">📑 Compare Two Documents (Dual RAG)</div>
+      <button class="app-modal-close" onclick="closeCompareDocsModal()">&times;</button>
+    </div>
+    <div class="app-modal-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div>
+          <label style="font-size:12px; color:var(--text-faint); display:block; margin-bottom:4px;">Document 1</label>
+          <select id="compareDoc1" style="width:100%; background:var(--bg-input); border:1px solid var(--border); color:var(--text-main); border-radius:6px; padding:6px 8px; font-size:12.5px;"></select>
+        </div>
+        <div>
+          <label style="font-size:12px; color:var(--text-faint); display:block; margin-bottom:4px;">Document 2</label>
+          <select id="compareDoc2" style="width:100%; background:var(--bg-input); border:1px solid var(--border); color:var(--text-main); border-radius:6px; padding:6px 8px; font-size:12.5px;"></select>
+        </div>
+      </div>
+      <div>
+        <label style="font-size:12px; color:var(--text-faint); display:block; margin-bottom:4px;">Comparison Query / Topic</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="compareQueryInput" placeholder="e.g. Water purification procedures, dosages, or key differences..." style="flex:1; background:var(--bg-input); border:1px solid var(--border); color:var(--text-main); border-radius:6px; padding:6px 10px; font-size:12.5px;" onkeydown="if(event.key==='Enter')executeCompareDocs()">
+          <button class="action-btn-sm" onclick="executeCompareDocs()">Compare</button>
+        </div>
+      </div>
+      <div id="compareResultsBox" style="display:none; flex-direction:column; gap:10px; margin-top:8px;">
+        <div id="compareSummaryBox" style="background:rgba(239,90,40,0.1); border-left:3px solid var(--coral); padding:8px 12px; border-radius:4px; font-size:12.5px; color:var(--text-main);"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; max-height:220px; overflow-y:auto;">
+          <div id="compareFile1Hits" style="background:var(--bg-input); padding:8px; border-radius:8px; font-size:11.5px; border:1px solid var(--border);"></div>
+          <div id="compareFile2Hits" style="background:var(--bg-input); padding:8px; border-radius:8px; font-size:11.5px; border:1px solid var(--border);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SAVE RESEARCH PAGE MODAL -->
+<div class="app-modal-overlay" id="savePageModal">
+  <div class="app-modal">
+    <div class="app-modal-head">
+      <div class="app-modal-title">💾 Save Article / Manual to Offline Vault</div>
+      <button class="app-modal-close" onclick="closeSavePageModal()">&times;</button>
+    </div>
+    <div class="app-modal-body">
+      <div>
+        <label style="font-size:12px; color:var(--text-faint); display:block; margin-bottom:4px;">Title</label>
+        <input type="text" id="savePageTitle" placeholder="e.g. Wilderness First Aid Protocol" style="width:100%; background:var(--bg-input); border:1px solid var(--border); color:var(--text-main); border-radius:6px; padding:6px 10px; font-size:12.5px;">
+      </div>
+      <div>
+        <label style="font-size:12px; color:var(--text-faint); display:block; margin-bottom:4px;">URL or Reference (Optional)</label>
+        <input type="text" id="savePageUrl" placeholder="e.g. offline://field-guide" style="width:100%; background:var(--bg-input); border:1px solid var(--border); color:var(--text-main); border-radius:6px; padding:6px 10px; font-size:12.5px;">
+      </div>
+      <div>
+        <label style="font-size:12px; color:var(--text-faint); display:block; margin-bottom:4px;">Content / Notes</label>
+        <textarea id="savePageContent" rows="6" placeholder="Paste article text or markdown here..." style="width:100%; background:var(--bg-input); border:1px solid var(--border); color:var(--text-main); border-radius:6px; padding:8px 10px; font-size:12.5px; font-family:var(--font-sans);"></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="action-btn-sm sec" onclick="closeSavePageModal()">Cancel</button>
+        <button class="action-btn-sm" onclick="handleSavePageSubmit()">Save to Vault</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOCK SCREEN OVERLAY -->
+<div class="lock-screen-overlay" id="lockScreenOverlay">
+  <div style="display:flex; flex-direction:column; align-items:center; gap:12px; max-width:320px; width:90%; text-align:center;">
+    <div style="font-size:40px;">🔒</div>
+    <div style="font-size:18px; font-weight:700; color:var(--text-main);">Session Locked</div>
+    <div style="font-size:12.5px; color:var(--text-muted);">Enter PIN to resume your offline workspace</div>
+    <input type="password" id="lockScreenPin" maxlength="8" placeholder="••••" style="width:140px; padding:10px; text-align:center; font-size:20px; letter-spacing:4px; border-radius:10px; background:var(--bg-card); border:1px solid var(--border); color:var(--text-main);" onkeydown="if(event.key==='Enter')unlockSessionWithPin()">
+    <button class="action-btn-sm" style="width:140px; justify-content:center; padding:8px 0;" onclick="unlockSessionWithPin()">Unlock</button>
+    <div id="lockScreenError" style="font-size:12px; color:var(--red); min-height:16px;"></div>
+  </div>
+</div>
+
+<!-- JAVASCRIPT -->
+<script src="/static/world-data.js"></script>
+<script src="/static/leaflet.js"></script>
+<script src="/static/survival-map.js"></script>
+<script src="/static/map-intelligence.js"></script>
+<script src="/static/brain.js"></script>
+<script>
+const S = { mode:"chat", model:"gemma3:4b", models:["gemma3:4b","llama3:latest","mistral:latest"], lang:"Tamil", history:[], busy:false, ctl:null };
+let sessionStart = Date.now();
+
+// Session timer
+setInterval(()=>{
+  const el=document.getElementById("rpSession"); if(!el) return;
+  const d=Math.floor((Date.now()-sessionStart)/1000);
+  const h=String(Math.floor(d/3600)).padStart(2,"0"), m=String(Math.floor((d%3600)/60)).padStart(2,"0"), s=String(d%60).padStart(2,"0");
+  el.textContent=`${h}:${m}:${s}`;
+},1000);
+
+function toggleSidebar(f){const s=document.getElementById("sidebar"),o=document.getElementById("sidebarOverlay");const w=(typeof f==="boolean")?f:!s.classList.contains("open");s.classList.toggle("open",w);o.classList.toggle("open",w);}
+function autoGrow(el){el.style.height="auto";el.style.height=Math.min(el.scrollHeight,160)+"px";}
+document.getElementById("promptInput").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&window.innerWidth>768){e.preventDefault();handleSend();}});
+
+function cycleModel(){if(!S.models||!S.models.length)return;const i=S.models.indexOf(S.model);const n=S.models[(i+1)%S.models.length];S.model=n;document.getElementById("currentModelName").textContent=n;document.getElementById("rpModel").textContent=n;document.getElementById("composerModelLabel").textContent=n+" session";}
+function cycleComposerMode(){const modes=["chat","translate","summarize","rag"];const i=modes.indexOf(S.mode);if(i>=0){setMode(modes[(i+1)%modes.length]);}}
+const LANG_CODES = {
+  English:   { tts: "en", stt: "en-US", whisper: "en" },
+  Tamil:     { tts: "ta", stt: "ta-IN", whisper: "ta" },
+  Hindi:     { tts: "hi", stt: "hi-IN", whisper: "hi" },
+  Telugu:    { tts: "te", stt: "te-IN", whisper: "te" },
+  Malayalam: { tts: "ml", stt: "ml-IN", whisper: "ml" },
+  Japanese:  { tts: "ja", stt: "ja-JP", whisper: "ja" },
+  Mandarin:  { tts: "zh", stt: "zh-CN", whisper: "zh" },
+};
+function setLang(l){
+  S.lang=l;
+  document.querySelectorAll("#langBar .lang-chip[data-lang]").forEach(b=>b.classList.toggle("active",b.dataset.lang===l));
+}
+S.autoSpeakTranslate = true;
+function toggleAutoSpeakTranslate(){
+  S.autoSpeakTranslate = !S.autoSpeakTranslate;
+  const b = document.getElementById("btnAutoSpeakTranslate");
+  if(b){
+    b.classList.toggle("active", S.autoSpeakTranslate);
+    b.textContent = S.autoSpeakTranslate ? "🔊 Auto-Speak: ON" : "🔇 Auto-Speak: OFF";
+  }
+}
+
+const MODE_NAMES={chat:"Chat & Reasoning",translate:"Translate",summarize:"Summarize",rag:"Ask Documents",map:"World Map & GPS",survival:"Survival Hub",brain:"Neural Graph",research:"Research & Web"};
+
+const MODES = {
+  chat: {
+    desc:"A little room to think. What's on your mind today?",
+    starters:[
+      {t:"Prepare for the unexpected",d:"Build a simple 72-hour family plan"},
+      {t:"Make this make sense",d:"Explain a complex idea, simply."},
+      {t:"A note from the field",d:"Turn rough notes into a clear brief"},
+      {t:"Find the right words",d:"Translate Tamil ↔ English"}
+    ]
+  },
+  map: {
+    desc:"Tactical Offline World Map: Satellite imagery, street navigation, contour topography, GPS tracking, and survival waypoint plotting.",
+    starters:[
+      {t:"Mark Emergency Shelter",d:"Plot nearest designated civil defense shelter and water supplies."},
+      {t:"Plan Evacuation Route",d:"Calculate distance, compass bearing, and walking time to evacuation point."},
+      {t:"Hazard Perimeter",d:"Establish 2km and 5km danger zones around ground zero."},
+      {t:"Off-Grid Navigation",d:"How to use landmarks and compass headings to navigate without cell service."}
+    ]
+  },
+  translate: {
+    desc:"Preserves tone, formality and idioms between English and Tamil.",
+    starters:[
+      {t:"Quick translation",d:"Good morning! I am excited to present our project."},
+      {t:"Tamil to English",d:"நாளை காலை பத்து மணிக்கு கல்லூரியில் கருத்தரங்கம் உள்ளது."},
+      {t:"Technical text",d:"AI running locally on a USB pendrive without internet."},
+      {t:"Formal letter",d:"Write a formal application letter for college admission."}
+    ]
+  },
+  summarize: {
+    desc:"Distills lengthy text into executive bullet points faithfully.",
+    starters:[
+      {t:"Bullet-point digest",d:"Paste any document or article to extract key points."},
+      {t:"Key takeaways",d:"Summarize the trade-offs of offline edge computing."},
+      {t:"Meeting notes",d:"Convert raw meeting notes into action items."},
+      {t:"Research summary",d:"Condense a research paper into core findings."}
+    ]
+  },
+  rag: {
+    desc:"Query your uploaded documents with verifiable citations [1].",
+    starters:[
+      {t:"Ask your documents",d:"What are the main findings in the uploaded file?"},
+      {t:"Find specific data",d:"Who is Chandrajit Kamalakkannan?"},
+      {t:"Cross-reference",d:"Summarize the key data from the document."},
+      {t:"Deep search",d:"What recommendations does the report make?"}
+    ]
+  },
+  survival: {
+    desc:"100% Offline Emergency Hub: Triage, Rations, Solar, SOS Beacon & Radio.",
+    starters:[
+      {t:"Tourniquet guide",d:"Severe arterial bleeding: How to apply a tourniquet now?"},
+      {t:"Water purification",d:"Exact bleach drops and boiling time for flood water."},
+      {t:"Battery wiring",d:"Wire a 12V car battery to charge phones safely."},
+      {t:"CPR protocol",d:"Step-by-step CPR guide for adult and child."}
+    ]
+  },
+  brain: {
+    desc:"3D Neural Architecture: Real-time telemetry, hardware-aware routing, model introspection.",
+    starters:[
+      {t:"Inspect nodes",d:"Click any glowing node to inspect its telemetry."},
+      {t:"Simulate traces",d:"Use simulation buttons to trace data packets."}
+    ]
+  },
+  research: {
+    desc:"Dual-Mode Workspace: 100% Offline Research Vault & Optional Online Web Search.",
+    starters:[
+      {t:"Emergency Medical Manual",d:"Search offline manuals for trauma first-aid and burns."},
+      {t:"Off-Grid Power Generation",d:"Explore battery chemistry and off-grid solar calculations."},
+      {t:"Save Article / Document",d:"Store external research directly in your offline vault."},
+      {t:"Search Saved Pages",d:"Search through all your local saved research notes."}
+    ]
+  }
+};
+
+function setMode(mode){
+  S.mode=mode;
+  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
+  document.querySelectorAll(".quick-mode-chip").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
+  document.querySelectorAll(".bottom-mode-icon").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
+  document.getElementById("langBar").style.display=(mode==="translate")?"flex":"none";
+  document.getElementById("modeDescription").textContent=MODES[mode]?.desc||"";
+  document.getElementById("breadcrumbMode").textContent=MODE_NAMES[mode]||mode;
+  document.getElementById("composerModeText").textContent=MODE_NAMES[mode]||"Reasoning";
+
+  const compDock = document.querySelector(".composer-dock");
+  if(compDock) compDock.style.display = (mode === "map") ? "none" : "flex";
+
+  // Phase 6: Switch right sidebar to context-aware MAP INTELLIGENCE in Map mode
+  const miPanel = document.getElementById("mapIntelligencePanel");
+  const defPanel = document.getElementById("defaultRightPanel");
+  if(miPanel && defPanel){
+    miPanel.style.display = (mode === "map") ? "flex" : "none";
+    defPanel.style.display = (mode === "map") ? "none" : "flex";
+  }
+
+  const isHubMode = ["map", "survival", "brain", "research"].includes(mode);
+  const w = document.getElementById("welcomeContainer");
+  const msgRows = document.querySelectorAll("#streamInner .msg-row");
+  const hasMessages = msgRows.length > 0;
+  if(isHubMode){
+    if(w) w.style.display = "flex";
+    msgRows.forEach(el => { el.style.display = "none"; });
+  } else {
+    if(w) w.style.display = hasMessages ? "none" : "flex";
+    msgRows.forEach(el => { el.style.display = ""; });
+  }
+
+  const hub=document.getElementById("survivalHub"); if(hub) hub.style.display=(mode==="survival")?"flex":"none";
+  const rHub=document.getElementById("researchHub"); if(rHub) { rHub.style.display=(mode==="research")?"flex":"none"; if(mode==="research") loadResearchStatus(); }
+  const mapHub=document.getElementById("worldMapHub");
+  if(mapHub){
+    mapHub.style.display=(mode==="map")?"flex":"none";
+    if(mode==="map"){
+      setTimeout(()=>{
+        if(window.SurvivalMap){
+          SurvivalMap.init("worldMapCv");
+          SurvivalMap.map?.invalidateSize();
+        }
+        if(window.MapIntel){
+          MapIntel.init();
+        }
+      },50);
+    }
+  }
+  const bHub=document.getElementById("brainHub"); if(bHub){bHub.style.display=(mode==="brain")?"flex":"none";if(mode==="brain"){setTimeout(()=>{window.dispatchEvent(new Event('resize'));if(window.Brain)window.Brain.select(null);},50);}}
+  if(window.Brain&&mode!=="brain") window.Brain.setMode(mode);
+
+  const grid=document.getElementById("starterGrid"); grid.innerHTML="";
+  (MODES[mode].starters||[]).forEach(s=>{
+    const c=document.createElement("div"); c.className="starter-card";
+    c.innerHTML=`<div class="sc-title">${s.t}</div><div class="sc-desc">${s.d}</div><span class="sc-arrow">↗</span>`;
+    c.onclick=()=>sendStarter(s.d);
+    grid.appendChild(c);
+  });
+
+  if(mode==="survival"){calcRations();calcPower();loadBulletin();loadSurvivalVault();}
+  if(window.innerWidth<=768) toggleSidebar(false);
+}
+
+function newChat(){
+  S.currentCid = null;
+  S.history = [];
+  const inner=document.getElementById("streamInner");
+  inner.querySelectorAll(".msg-row").forEach(el=>el.remove());
+  const w=document.getElementById("welcomeContainer");
+  if(w)w.style.display="flex";
+  setMode(S.mode);
+  if(window.innerWidth<=768)toggleSidebar(false);
+}
+function sendStarter(txt){document.getElementById("promptInput").value=txt;handleSend();}
+
+function appendUserMsg(text){
+  const w=document.getElementById("welcomeContainer");if(w)w.style.display="none";
+  document.querySelectorAll("#streamInner .msg-row").forEach(el=>{el.style.display="";});
+  const r=document.createElement("div");r.className="msg-row user";
+  r.innerHTML=`<div class="msg-bubble-user">${escapeHtml(text)}</div>`;
+  document.getElementById("streamInner").appendChild(r);scrollToBottom();
+}
+function appendAssistantMsg(){
+  const r=document.createElement("div");r.className="msg-row assistant";
+  r.innerHTML=`<div class="avatar-col"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.2 9.2L21.4 7L16.2 12.8L21.4 18.6L14.2 16.4L12 23.6L9.8 16.4L2.6 18.6L7.8 12.8L2.6 7L9.8 9.2L12 2Z"/></svg></div><div style="flex:1;"><div class="msg-body-assistant"><span class="cursor"></span></div><div class="citations-wrapper"></div><div class="msg-action-bar"><button class="msg-action-btn" onclick="speakAssistantMsg(this)" title="Read Aloud with Voice TTS">🔊 Listen</button><button class="msg-action-btn" onclick="copyAssistantMsg(this)" title="Copy text">📋 Copy</button><button class="msg-action-btn" onclick="downloadAssistantFile(this)" title="Save response or code as a file">⬇ File</button><button class="msg-action-btn" onclick="downloadAssistantDocx(this)" title="Download response as a Word document">📝 DOCX</button></div></div>`;
+  document.getElementById("streamInner").appendChild(r);scrollToBottom();
+  return{body:r.querySelector(".msg-body-assistant"),citations:r.querySelector(".citations-wrapper"),row:r};
+}
+function scrollToBottom(){const el=document.getElementById("chatStream");if(!el)return;requestAnimationFrame(()=>{el.scrollTop=el.scrollHeight;});}
+function saveBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+function downloadAssistantFile(btn){const el=btn.closest(".msg-row")?.querySelector(".msg-body-assistant");if(!el)return;const text=(el.dataset.raw||el.innerText).trim();const match=text.match(/```([\w+-]*)\s*\n([\s\S]*?)```/);const extByLang={python:"py",py:"py",javascript:"js",js:"js",typescript:"ts",ts:"ts",html:"html",css:"css",json:"json",bash:"sh",sh:"sh",java:"java",c:"c",cpp:"cpp",go:"go",rust:"rs",sql:"sql"};const ext=match?(extByLang[(match[1]||"").toLowerCase()]||"txt"):"txt";const defaultName=match?`generated.${ext}`:"response.txt";const name=prompt("Save as filename:",defaultName);if(!name)return;const content=match?match[2]:text;saveBlob(new Blob([content],{type:"text/plain;charset=utf-8"}),name.includes(".")?name:`${name}.${ext}`);}
+async function downloadAssistantDocx(btn){const el=btn.closest(".msg-row")?.querySelector(".msg-body-assistant");if(!el)return;const name=prompt("Word document filename:","ChanduLab_Document.docx");if(!name)return;const original=btn.textContent;btn.textContent="⏳";try{const res=await fetch("/api/files/docx",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({filename:name,title:name.replace(/\.docx$/i,""),content:(el.dataset.raw||el.innerText)})});if(!res.ok)throw new Error((await res.json()).error||"Could not create document");saveBlob(await res.blob(),name.toLowerCase().endsWith(".docx")?name:`${name}.docx`);}catch(e){alert(e.message);}finally{btn.textContent=original;}}
+function toggleImagePromptBar(){const bar=document.getElementById("imagePromptBar");bar.classList.toggle("open");if(bar.classList.contains("open"))document.getElementById("imagePromptInput").focus();}
+function toggleComposer(open){const dock=document.querySelector(".composer-dock");if(!dock)return;dock.classList.toggle("collapsed",!open);if(open)setTimeout(()=>document.getElementById("promptInput")?.focus(),50);}
+async function generateImageFromPrompt(){const input=document.getElementById("imagePromptInput");const promptText=input.value.trim();if(!promptText){input.focus();return;}const btn=document.querySelector(".image-prompt-submit");if(btn){btn.disabled=true;btn.textContent="Generating…";}try{const res=await fetch("/api/generate-image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:promptText})});const data=await res.json();if(!res.ok)throw new Error(data.error||"Image generation failed");const row=document.createElement("div");row.className="msg-row assistant";row.innerHTML=`<div class="avatar-col">🎨</div><div style="flex:1"><p style="margin-bottom:8px">Generated image: ${escapeHtml(promptText)}</p><a href="${data.url}" download="${escapeHtml(data.filename)}"><img src="${data.url}" alt="Generated image" style="display:block;max-width:min(100%,640px);max-height:70vh;border-radius:12px"></a><p style="font-size:12px;color:var(--text-faint);margin-top:6px">Click the image to download it.</p></div>`;document.getElementById("streamInner").appendChild(row);input.value="";document.getElementById("imagePromptBar").classList.remove("open");scrollToBottom();}catch(e){alert(e.message);}finally{if(btn){btn.disabled=false;btn.textContent="Generate";}}}
+function escapeHtml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function renderMarkdown(raw){
+  const text=String(raw||"");
+  const codeBlocks=[];
+  let src=text.replace(/```([\w+-]*)\n?([\s\S]*?)```/g,(_,lang,code)=>{
+    const idx=codeBlocks.length;
+    const lbl=lang?`<span class="code-lang">${escapeHtml(lang)}</span>`:"";
+    codeBlocks.push(`<pre>${lbl}<code>${escapeHtml(code.replace(/\n$/,""))}</code></pre>`);
+    return `@@CODEBLOCK_${idx}@@`;
+  });
+  const lines=src.split("\n");
+  const out=[];
+  let inUl=false,inOl=false;
+  const closeLists=()=>{if(inUl){out.push("</ul>");inUl=false;}if(inOl){out.push("</ol>");inOl=false;}};
+  const fmtInline=(s)=>{
+    let h=escapeHtml(s);
+    h=h.replace(/`([^`]+)`/g,"<code>$1</code>");
+    h=h.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+    h=h.replace(/(^|[^*])\*([^*]+)\*/g,"$1<em>$2</em>");
+    return h;
+  };
+  for(const line of lines){
+    const cb=line.trim().match(/^@@CODEBLOCK_(\d+)@@$/);
+    if(cb){closeLists();out.push(codeBlocks[Number(cb[1])]);continue;}
+    if(/^###\s+/.test(line)){closeLists();out.push(`<h3>${fmtInline(line.replace(/^###\s+/,""))}</h3>`);continue;}
+    if(/^##\s+/.test(line)){closeLists();out.push(`<h2>${fmtInline(line.replace(/^##\s+/,""))}</h2>`);continue;}
+    if(/^#\s+/.test(line)){closeLists();out.push(`<h1>${fmtInline(line.replace(/^#\s+/,""))}</h1>`);continue;}
+    if(/^\s*[-*]\s+/.test(line)){
+      if(inOl){out.push("</ol>");inOl=false;}
+      if(!inUl){out.push("<ul>");inUl=true;}
+      out.push(`<li>${fmtInline(line.replace(/^\s*[-*]\s+/,""))}</li>`);
+      continue;
+    }
+    if(/^\s*\d+[.)]\s+/.test(line)){
+      if(inUl){out.push("</ul>");inUl=false;}
+      if(!inOl){out.push("<ol>");inOl=true;}
+      out.push(`<li>${fmtInline(line.replace(/^\s*\d+[.)]\s+/,""))}</li>`);
+      continue;
+    }
+    if(!line.trim()){closeLists();continue;}
+    closeLists();
+    out.push(`<p>${fmtInline(line)}</p>`);
+  }
+  closeLists();
+  return out.join("").replace(/@@CODEBLOCK_(\d+)@@/g,(_,i)=>codeBlocks[Number(i)]||"");
+}
+
+/* VOICE FEATURES */
+let currentAudioPlayer = null;
+function detectTextSpeechLocale(text){
+  const t = String(text || "");
+  if (/[\u3040-\u30ff]/.test(t)) return { bcp47: "ja-JP", iso: "ja" };
+  if (/[\u4e00-\u9fff]/.test(t)) return (S.lang === "Japanese") ? { bcp47: "ja-JP", iso: "ja" } : { bcp47: "zh-CN", iso: "zh" };
+  if (/[\u0b80-\u0bff]/.test(t)) return { bcp47: "ta-IN", iso: "ta" };
+  if (/[\u0900-\u097f]/.test(t)) return { bcp47: "hi-IN", iso: "hi" };
+  if (/[\u0c00-\u0c7f]/.test(t)) return { bcp47: "te-IN", iso: "te" };
+  if (/[\u0d00-\u0d7f]/.test(t)) return { bcp47: "ml-IN", iso: "ml" };
+  if (S.mode === "translate" && LANG_CODES[S.lang]) {
+    return { bcp47: LANG_CODES[S.lang].stt, iso: LANG_CODES[S.lang].tts };
+  }
+  return { bcp47: "en-US", iso: "en" };
+}
+
+let cachedSpeechVoices = [];
+if (window.speechSynthesis) {
+  const _loadVoices = () => { cachedSpeechVoices = window.speechSynthesis.getVoices() || []; };
+  _loadVoices();
+  window.speechSynthesis.onvoiceschanged = _loadVoices;
+}
+
+function findMatchingBrowserVoice(bcp47){
+  const voices = (window.speechSynthesis?.getVoices() || []).length ? window.speechSynthesis.getVoices() : cachedSpeechVoices;
+  if (!voices.length) return null;
+  const prefix = bcp47.split("-")[0].toLowerCase();
+  // When offline, ONLY allow truly local offline OS voices (Edge "Online (Natural)" voices fail silently offline!)
+  const pool = navigator.onLine ? voices : voices.filter(v => v.localService === true);
+  const langMatches = pool.filter(v => (v.lang || "").toLowerCase() === bcp47.toLowerCase() || (v.lang || "").toLowerCase().startsWith(prefix));
+  if (!langMatches.length) return null;
+  // Prefer natural female voices first
+  const femaleHint = /(female|zira|aria|jenny|nanami|haruka|xiaoxiao|huihui|swara|kalpana|pallavi|shruti|sobhana|maya|meera|amy)/i;
+  return langMatches.find(v => femaleHint.test(v.name || "")) || langMatches[0];
+}
+
+function speakWithBrowserVoice(text, bcp47, onDone, requireExactVoice = false){
+  if (!window.speechSynthesis) return false;
+  try {
+    const match = findMatchingBrowserVoice(bcp47);
+    if (requireExactVoice && !match) return false;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text.slice(0, 500));
+    utter.lang = bcp47;
+    if (match) utter.voice = match;
+    utter.onend = () => { if (onDone) onDone(); };
+    utter.onerror = () => { if (onDone) onDone(); };
+    window.speechSynthesis.speak(utter);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function speakAssistantMsg(btn){
+  const row = btn.closest(".msg-row");
+  const textEl = row ? row.querySelector(".msg-body-assistant") : null;
+  const rawText = textEl ? textEl.innerText.replace(/\[\d+\]/g, "").trim() : "";
+  if(!rawText) return;
+  const orig = btn.innerHTML;
+  btn.innerHTML = "⏳ Synthesizing...";
+  const loc = detectTextSpeechLocale(rawText);
+  try{
+    if(currentAudioPlayer){ currentAudioPlayer.pause(); currentAudioPlayer = null; }
+    // 1. Always try backend /api/voice/speak FIRST (uses 100% offline Piper female neural voices in models/tts/ for consistent female voice online & offline!)
+    const res = await fetch("/api/voice/speak", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text: rawText.slice(0, 500), language: loc.iso})
+    });
+    if(!res.ok) throw new Error("TTS endpoint error");
+    const data = await res.json();
+    if(data.audio_url && data.voice_matched !== false){
+      btn.innerHTML = "🔊 Playing...";
+      currentAudioPlayer = new Audio(data.audio_url);
+      currentAudioPlayer.onended = () => { btn.innerHTML = orig; currentAudioPlayer = null; };
+      currentAudioPlayer.onerror = () => { btn.innerHTML = orig; currentAudioPlayer = null; };
+      await currentAudioPlayer.play();
+    } else if (speakWithBrowserVoice(rawText, loc.bcp47, () => { btn.innerHTML = orig; }, true)) {
+      btn.innerHTML = "🔊 Playing...";
+    } else if (loc.iso !== "en" && !navigator.onLine) {
+      btn.innerHTML = `⚠️ No offline ${loc.iso.toUpperCase()} voice`;
+      btn.title = "Install this language's offline Speech pack in Windows Settings → Time & Language → Speech";
+      setTimeout(()=>{ btn.innerHTML = orig; }, 3500);
+    } else if (data.audio_url) {
+      btn.innerHTML = "🔊 Playing...";
+      currentAudioPlayer = new Audio(data.audio_url);
+      currentAudioPlayer.onended = () => { btn.innerHTML = orig; currentAudioPlayer = null; };
+      currentAudioPlayer.onerror = () => { btn.innerHTML = orig; currentAudioPlayer = null; };
+      await currentAudioPlayer.play();
+    } else {
+      btn.innerHTML = orig;
+    }
+  }catch(e){
+    if(!speakWithBrowserVoice(rawText, loc.bcp47, () => { btn.innerHTML = orig; }, false)){
+      btn.innerHTML = "⚠️ TTS unavailable";
+      setTimeout(()=>{ btn.innerHTML = orig; }, 2000);
+    }
+  }
+}
+
+function copyAssistantMsg(btn){
+  const row = btn.closest(".msg-row");
+  const textEl = row ? row.querySelector(".msg-body-assistant") : null;
+  if(!textEl) return;
+  navigator.clipboard.writeText(textEl.dataset.raw || textEl.innerText).then(()=>{
+    const orig = btn.innerHTML;
+    btn.innerHTML = "✓ Copied!";
+    setTimeout(()=>{ btn.innerHTML = orig; }, 1800);
+  }).catch(()=>{});
+}
+
+let isRecordingVoice = false;
+let voiceMediaRecorder = null;
+let voiceAudioChunks = [];
+let speechRecognizer = null;
+
+async function toggleVoiceRecording(){
+  const micBtn = document.getElementById("micBtn");
+  if(isRecordingVoice){
+    stopVoiceRecording();
+    return;
+  }
+  isRecordingVoice = true;
+  if(micBtn) micBtn.classList.add("recording");
+
+  // Offline-first: use local Faster-Whisper directly when offline (Web Speech API needs cloud)
+  if(!navigator.onLine){
+    fallbackMediaRecord();
+    return;
+  }
+
+  // Try Web Speech API first only when online and supported
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(SpeechRec){
+    speechRecognizer = new SpeechRec();
+    // Always default mic to English (en-US) so saying "hello" is never mis-transcribed into Tamil script
+    speechRecognizer.lang = "en-US";
+    speechRecognizer.interimResults = true;
+    speechRecognizer.onresult = (ev) => {
+      let transcript = "";
+      for(let i=ev.resultIndex; i<ev.results.length; ++i){
+        transcript += ev.results[i][0].transcript;
+      }
+      document.getElementById("promptInput").value = transcript;
+      autoGrow(document.getElementById("promptInput"));
+    };
+    speechRecognizer.onend = () => { stopVoiceRecording(); };
+    speechRecognizer.onerror = () => { stopVoiceRecording(); fallbackMediaRecord(); };
+    try {
+      speechRecognizer.start();
+      return;
+    } catch(_) {}
+  }
+  fallbackMediaRecord();
+}
+
+async function fallbackMediaRecord(){
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    voiceAudioChunks = [];
+    voiceMediaRecorder = new MediaRecorder(stream);
+    voiceMediaRecorder.ondataavailable = (e) => { if(e.data.size > 0) voiceAudioChunks.push(e.data); };
+    voiceMediaRecorder.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      const audioBlob = new Blob(voiceAudioChunks, { type: "audio/wav" });
+      const fd = new FormData();
+      fd.append("file", audioBlob, "voice_input.wav");
+      // Use auto-detect in Faster-Whisper so English, Tamil, Hindi, Telugu, Malayalam, Japanese & Mandarin all transcribe accurately
+      fd.append("language", "auto");
+      const inp = document.getElementById("promptInput");
+      inp.placeholder = "Transcribing speech via Faster-Whisper...";
+      try{
+        const res = await fetch("/api/voice/transcribe", { method: "POST", body: fd });
+        if(res.ok){
+          const data = await res.json();
+          if(data.text){
+            inp.value = data.text;
+            autoGrow(inp);
+          }
+        }
+      }catch(_){}
+      inp.placeholder = "Ask anything, or start with an idea...";
+    };
+    voiceMediaRecorder.start();
+  }catch(err){
+    stopVoiceRecording();
+    alert("Microphone permission or device unavailable: " + err.message);
+  }
+}
+
+function stopVoiceRecording(){
+  isRecordingVoice = false;
+  const micBtn = document.getElementById("micBtn");
+  if(micBtn) micBtn.classList.remove("recording");
+  if(speechRecognizer){
+    try{ speechRecognizer.stop(); }catch(_){}
+    speechRecognizer = null;
+  }
+  if(voiceMediaRecorder && voiceMediaRecorder.state !== "inactive"){
+    try{ voiceMediaRecorder.stop(); }catch(_){}
+  }
+}
+
+/* STREAMING */
+async function handleSend(){
+  if(S.busy){S.ctl?.abort();return;}
+  const input=document.getElementById("promptInput");const text=input.value.trim();if(!text)return;
+  input.value="";input.style.height="auto";appendUserMsg(text);
+  let lat=null,lon=null;
+  if(window.SurvivalMap){
+    if(SurvivalMap.userMarker){
+      const ll=SurvivalMap.userMarker.getLatLng();
+      lat=ll.lat;lon=ll.lng;
+    } else if(SurvivalMap.map){
+      const c=SurvivalMap.map.getCenter();
+      lat=c.lat;lon=c.lng;
+    }
+    if(S.mode==="chat"&&SurvivalMap.map&&/\b(nearby|nearest|closest|hospital|clinic|shelter|evacuation)\b/i.test(text)){
+      SurvivalMap.findNearby(text).catch(()=>{});
+    }
+  }
+  const ae=appendAssistantMsg();const ab=ae.body;const cc=ae.citations;
+  const sb=document.getElementById("sendBtn");sb.classList.add("stop");sb.innerHTML=`<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>`;
+  S.busy=true;S.ctl=new AbortController();let full="";let gotSrc=false;const t0=performance.now();
+  try{
+    const isRag=(S.mode==="rag");const ep=isRag?"/ask-docs":"/api/chat";
+    const mapCtx = window.MapIntel ? MapIntel.getChatMapContext(false) : null;
+    const payload=isRag?{message:text,history:S.history.slice(-10),model:S.model}:{model:S.model,task:S.mode,messages:[...S.history.slice(-10),{role:"user",content:text}],target_lang:S.lang,lat:lat,lon:lon,map_context:mapCtx,stream:true};
+    const res=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:S.ctl.signal});
+    if(!res.ok)throw new Error(`HTTP ${res.status}`);
+    if(isRag){const sh=res.headers.get("X-Sources");if(sh){try{const sr=JSON.parse(sh);if(sr&&sr.length)cc.innerHTML=sr.map((s,i)=>`<span class="citation-pill">📄 [${i+1}] ${escapeHtml(s.file)} (p.${s.page})</span>`).join("");}catch{}}}
+    const reader=res.body.getReader();const dec=new TextDecoder();let buf="";
+    while(true){const{done,value}=await reader.read();if(done)break;const tc=dec.decode(value,{stream:true});
+      if(isRag){full+=tc;ab.dataset.raw=full;ab.innerHTML=renderMarkdown(full)+'<span class="cursor"></span>';scrollToBottom();}
+      else{buf+=tc;const lines=buf.split("\n");buf=lines.pop();for(const line of lines){if(!line.trim())continue;try{const p=JSON.parse(line);const ch=p.message?.content||"";full+=ch;ab.dataset.raw=full;ab.innerHTML=renderMarkdown(full)+'<span class="cursor"></span>';if(!gotSrc&&p.sources&&p.sources.length){gotSrc=true;cc.innerHTML=p.sources.map((s,i)=>`<span class="citation-pill">📄 [${i+1}] ${escapeHtml(s.file)} (p.${s.page})</span>`).join("");}scrollToBottom();}catch{}}}}
+    ab.dataset.raw=full;
+    ab.innerHTML=renderMarkdown(full);
+    // Update speed in right panel
+    const elapsedSec=Math.max((performance.now()-t0)/1000,0.2);
+    const rpSpeed=document.getElementById("rpSpeed");if(rpSpeed&&full.length>0)rpSpeed.innerHTML=`${(full.split(/\s+/).length/elapsedSec).toFixed(1)} <span style="font-size:10px;color:var(--text-faint);">tok/s</span>`;
+    S.history.push({role:"user",content:text},{role:"assistant",content:full});
+    saveCurrentConversation();
+    // Auto-speak translated output in target language when Translate Auto-Speak is enabled
+    if(S.mode === "translate" && S.autoSpeakTranslate && full.trim()){
+      const listenBtn = ae.row?.querySelector(".msg-action-btn");
+      if(listenBtn) speakAssistantMsg(listenBtn);
+    }
+  }catch(err){
+    ab.dataset.raw=full;
+    if(err.name==="AbortError")ab.innerHTML=renderMarkdown(full)+` <span style='color:var(--text-faint);'>[Stopped]</span>`;
+    else ab.innerHTML=`<span style="color:var(--red);">[Error] ${err.message}</span>`;
+  }finally{
+    S.busy=false;sb.classList.remove("stop");sb.innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>`;input.focus();
+  }
+}
+
+/* CONVERSATION PERSISTENCE */
+async function saveCurrentConversation(){
+  if(!S.history || S.history.length < 2) return;
+  const firstUser = S.history.find(m => m.role === "user");
+  const title = firstUser ? (firstUser.content.slice(0, 36) + (firstUser.content.length > 36 ? "..." : "")) : "Conversation";
+  try{
+    const res = await fetch("/api/memory/conversations", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({id: S.currentCid, title: title, messages: S.history})
+    });
+    if(res.ok){
+      const data = await res.json();
+      if(data.conversation?.id) S.currentCid = data.conversation.id;
+      loadRecentChats();
+    }
+  }catch(_){}
+}
+
+async function loadRecentChats(){
+  const list = document.getElementById("sidebarChatList");
+  const cnt = document.getElementById("chatCount");
+  if(!list) return;
+  try{
+    const res = await fetch("/api/memory/conversations");
+    if(!res.ok) return;
+    const data = await res.json();
+    const convs = data.conversations || [];
+    if(cnt) cnt.textContent = String(convs.length);
+    if(!convs.length){
+      list.innerHTML = '<span style="font-size:11px;color:var(--text-faint);">No conversations yet</span>';
+      return;
+    }
+    list.innerHTML = convs.map(c => `
+      <div class="doc-item-pill" style="cursor:pointer;" onclick="openConversation('${c.id}')">
+        <div class="doc-icon txt">💬</div>
+        <div class="doc-info">
+          <span class="doc-name" title="${escapeHtml(c.title)}">${escapeHtml(c.title)}</span>
+          <span style="font-size:10px; color:var(--text-faint);">${c.updated_at ? c.updated_at.split(' ')[0] : ''}</span>
+        </div>
+        <button class="doc-item-del" onclick="event.stopPropagation(); deleteConversation('${c.id}')" title="Delete chat">✕</button>
+      </div>
+    `).join("");
+  }catch(_){}
+}
+
+async function openConversation(cid){
+  try{
+    const res = await fetch(`/api/memory/conversations/${cid}`);
+    if(!res.ok) return;
+    const conv = await res.json();
+    S.currentCid = conv.id;
+    S.history = conv.messages || [];
+    const inner = document.getElementById("streamInner");
+    inner.querySelectorAll(".msg-row").forEach(el=>el.remove());
+    if(["map","survival","brain","research"].includes(S.mode)) setMode("chat");
+    const w = document.getElementById("welcomeContainer");
+    if(w) w.style.display = "none";
+    for(const m of S.history){
+      if(m.role === "user"){
+        const r = document.createElement("div"); r.className = "msg-row user";
+        r.innerHTML = `<div class="msg-bubble-user">${escapeHtml(m.content)}</div>`;
+        inner.appendChild(r);
+      } else {
+        const r = document.createElement("div"); r.className = "msg-row assistant";
+        r.innerHTML = `<div class="avatar-col"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.2 9.2L21.4 7L16.2 12.8L21.4 18.6L14.2 16.4L12 23.6L9.8 16.4L2.6 18.6L7.8 12.8L2.6 7L9.8 9.2L12 2Z"/></svg></div><div style="flex:1;"><div class="msg-body-assistant">${renderMarkdown(m.content)}</div><div class="citations-wrapper"></div><div class="msg-action-bar"><button class="msg-action-btn" onclick="speakAssistantMsg(this)" title="Read Aloud with Voice TTS">🔊 Listen</button><button class="msg-action-btn" onclick="copyAssistantMsg(this)" title="Copy text">📋 Copy</button><button class="msg-action-btn" onclick="downloadAssistantFile(this)" title="Save response or code as a file">⬇ File</button><button class="msg-action-btn" onclick="downloadAssistantDocx(this)" title="Download response as a Word document">📝 DOCX</button></div></div>`;
+        const bodyEl = r.querySelector(".msg-body-assistant");
+        if (bodyEl) bodyEl.dataset.raw = m.content || "";
+        inner.appendChild(r);
+      }
+    }
+    scrollToBottom();
+    if(window.innerWidth<=768) toggleSidebar(false);
+  }catch(_){}
+}
+
+async function deleteConversation(cid){
+  if(!confirm("Delete this conversation record?")) return;
+  try{
+    const res = await fetch(`/api/memory/conversations/${cid}`, {method: "DELETE"});
+    if(res.ok){
+      if(S.currentCid === cid) newChat();
+      loadRecentChats();
+    }
+  }catch(_){}
+}
+
+/* DOCS & COMPARISON */
+async function loadDocsList(){
+  try{
+    const res=await fetch("/docs-list");
+    if(!res.ok)return;
+    const data=await res.json();
+    const list=document.getElementById("sidebarDocsList");
+    const cnt=document.getElementById("docCount");
+    const files=data.files||[];
+    cnt.textContent=`${files.length} source${files.length===1?'':'s'} indexed`;
+    const ms=document.getElementById("memSources");if(ms)ms.textContent=`${files.length} sources`;
+    const mf=document.getElementById("memoryFill");if(mf)mf.style.width=Math.min(100,files.length*25)+"%";
+    if(!files.length){list.innerHTML='<span style="font-size:11px;color:var(--text-faint);">No files indexed yet</span>';return;}
+    list.innerHTML=files.map(f=>{
+      const ext=f.split('.').pop().toLowerCase();
+      const cls=ext==='pdf'?'pdf':ext==='txt'?'txt':ext==='md'?'md':'csv';
+      return`<div class="doc-item-pill"><div class="doc-icon ${cls}">${ext.toUpperCase()}</div><div class="doc-info"><span class="doc-name" title="${escapeHtml(f)}">${escapeHtml(f)}</span></div><button class="doc-item-del" onclick="deleteDoc('${encodeURIComponent(f)}')" title="Remove">✕</button></div>`;
+    }).join("");
+  }catch{}
+}
+
+async function handleFileUpload(input){
+  if(!input.files.length)return;
+  const files = Array.from(input.files);
+  const drop=document.querySelector(".add-source-btn");
+  const orig=drop.innerHTML;
+  drop.innerHTML="<span>Uploading & Indexing...</span>";
+  try{
+    if(files.length === 1){
+      const fd=new FormData();
+      fd.append("file",files[0]);
+      const res=await fetch("/upload",{method:"POST",body:fd});
+      if(res.ok){
+        drop.innerHTML=`<span>✓ ${files[0].name} indexed</span>`;
+        setTimeout(()=>{drop.innerHTML=orig;},3000);
+        loadDocsList();
+      }
+    } else {
+      const fd = new FormData();
+      files.forEach(f => fd.append("files", f));
+      const res = await fetch("/upload-multiple", {method:"POST", body:fd});
+      if(res.ok){
+        drop.innerHTML=`<span>✓ ${files.length} files indexed</span>`;
+        setTimeout(()=>{drop.innerHTML=orig;},3000);
+        loadDocsList();
+      }
+    }
+  }catch{
+    drop.innerHTML="<span>Upload failed</span>";
+    setTimeout(()=>{drop.innerHTML=orig;},3000);
+  }
+}
+
+async function deleteDoc(ef){
+  const fn=decodeURIComponent(ef);
+  if(!confirm(`Remove "${fn}"?`))return;
+  try{
+    const res=await fetch(`/docs/${encodeURIComponent(fn)}`,{method:"DELETE"});
+    if(res.ok)loadDocsList();
+  }catch{}
+}
+
+async function openCompareDocsModal(){
+  const m = document.getElementById("compareDocsModal");
+  if(!m) return;
+  m.classList.add("active");
+  const s1 = document.getElementById("compareDoc1");
+  const s2 = document.getElementById("compareDoc2");
+  try{
+    const res = await fetch("/docs-list");
+    const data = await res.json();
+    const files = data.files || [];
+    if(files.length < 2){
+      alert("Please upload at least 2 documents in the Local Library first.");
+      closeCompareDocsModal();
+      return;
+    }
+    const opts = files.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+    s1.innerHTML = opts;
+    s2.innerHTML = opts;
+    if(files[1]) s2.selectedIndex = 1;
+  }catch(_){}
+}
+function closeCompareDocsModal(){ document.getElementById("compareDocsModal")?.classList.remove("active"); }
+
+async function executeCompareDocs(){
+  const f1 = document.getElementById("compareDoc1").value;
+  const f2 = document.getElementById("compareDoc2").value;
+  const q = document.getElementById("compareQueryInput").value.trim() || "main findings and comparison";
+  const rBox = document.getElementById("compareResultsBox");
+  const sBox = document.getElementById("compareSummaryBox");
+  const h1 = document.getElementById("compareFile1Hits");
+  const h2 = document.getElementById("compareFile2Hits");
+  rBox.style.display = "flex";
+  sBox.textContent = "Analyzing documents side-by-side...";
+  h1.innerHTML = "Searching...";
+  h2.innerHTML = "Searching...";
+  try{
+    const res = await fetch("/compare-docs", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({file1: f1, file2: f2, question: q})
+    });
+    if(!res.ok) throw new Error("Compare failed");
+    const d = await res.json();
+    sBox.textContent = d.summary || "Comparison complete.";
+    h1.innerHTML = `<strong>📄 ${escapeHtml(f1)}</strong><br>` + (d.file1_results?.length ? d.file1_results.map(r => `<div style="margin-top:6px; padding:4px; background:rgba(255,255,255,0.03); border-radius:4px;">Score: ${r.score}<br>${escapeHtml(r.text.slice(0, 160))}...</div>`).join("") : '<div style="color:var(--text-faint); margin-top:4px;">No strong matches</div>');
+    h2.innerHTML = `<strong>📄 ${escapeHtml(f2)}</strong><br>` + (d.file2_results?.length ? d.file2_results.map(r => `<div style="margin-top:6px; padding:4px; background:rgba(255,255,255,0.03); border-radius:4px;">Score: ${r.score}<br>${escapeHtml(r.text.slice(0, 160))}...</div>`).join("") : '<div style="color:var(--text-faint); margin-top:4px;">No strong matches</div>');
+  }catch(e){
+    sBox.textContent = "Error: " + e.message;
+  }
+}
+
+/* SECURITY & PRIVACY CENTER */
+async function openSecurityModal(){
+  const m = document.getElementById("securityModal");
+  if(!m) return;
+  m.classList.add("active");
+  refreshSecurityStatus();
+  refreshAuditLogs();
+}
+function closeSecurityModal(){ document.getElementById("securityModal")?.classList.remove("active"); }
+
+async function refreshSecurityStatus(){
+  try{
+    const res = await fetch("/api/security/status");
+    if(res.ok){
+      const d = await res.json();
+      const st = document.getElementById("secPinStatus");
+      if(st) st.textContent = d.session_lock_enabled ? "Status: 🔒 PIN Lock Active" : "Status: 🔓 No PIN Set";
+    }
+  }catch(_){}
+}
+
+async function refreshAuditLogs(){
+  const l = document.getElementById("secAuditLogList");
+  if(!l) return;
+  try{
+    const res = await fetch("/api/security/audit?limit=25");
+    if(res.ok){
+      const d = await res.json();
+      const logs = d.logs || [];
+      if(!logs.length){ l.innerHTML = '<span style="color:var(--text-faint);">No security logs found.</span>'; return; }
+      l.innerHTML = logs.map(x => `<div><span style="color:var(--coral);">[${x.timestamp ? x.timestamp.split('T')[1]?.slice(0,8) : ''}]</span> <strong>${escapeHtml(x.action)}</strong> - <span style="color:var(--text-muted);">${escapeHtml(x.detail)}</span></div>`).join("");
+    }
+  }catch(e){ l.textContent = "Failed to load audit logs: " + e.message; }
+}
+
+async function handleSetPin(){
+  const pin = document.getElementById("secPinInput").value.trim();
+  if(pin.length < 4){ alert("PIN must be at least 4 digits"); return; }
+  try{
+    const res = await fetch("/api/security/lock/set", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({pin: pin})
+    });
+    if(res.ok){
+      alert("Session lock PIN configured.");
+      document.getElementById("secPinInput").value = "";
+      refreshSecurityStatus();
+    }
+  }catch(e){ alert("Error: " + e.message); }
+}
+
+async function handleRemovePin(){
+  const pin = document.getElementById("secPinInput").value.trim();
+  if(!pin){ alert("Enter your current PIN to remove lock"); return; }
+  try{
+    const res = await fetch("/api/security/lock/remove", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({pin: pin})
+    });
+    if(res.ok){
+      alert("Session lock removed.");
+      document.getElementById("secPinInput").value = "";
+      refreshSecurityStatus();
+    } else {
+      alert("Incorrect PIN.");
+    }
+  }catch(e){ alert("Error: " + e.message); }
+}
+
+function lockSessionNow(){
+  closeSecurityModal();
+  const ov = document.getElementById("lockScreenOverlay");
+  if(ov){
+    ov.classList.add("active");
+    const pinInp = document.getElementById("lockScreenPin");
+    if(pinInp){ pinInp.value = ""; pinInp.focus(); }
+  }
+}
+
+async function unlockSessionWithPin(){
+  const pin = document.getElementById("lockScreenPin").value.trim();
+  const err = document.getElementById("lockScreenError");
+  if(!pin){ if(err) err.textContent = "Please enter PIN"; return; }
+  try{
+    const res = await fetch("/api/security/lock/verify", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({pin: pin})
+    });
+    const d = await res.json();
+    if(d.valid){
+      document.getElementById("lockScreenOverlay")?.classList.remove("active");
+      if(err) err.textContent = "";
+    } else {
+      if(err) err.textContent = "Invalid PIN. Try again.";
+    }
+  }catch(e){
+    if(err) err.textContent = "Error verifying PIN";
+  }
+}
+
+async function handleWipeData(){
+  const scope = document.getElementById("wipeScopeSelect").value;
+  if(!confirm(`WARNING: This will permanently delete ${scope} on this device. Continue?`)) return;
+  try{
+    const res = await fetch("/api/security/wipe", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({scope: scope})
+    });
+    if(res.ok){
+      alert("Data wipe complete.");
+      location.reload();
+    }
+  }catch(e){ alert("Wipe failed: " + e.message); }
+}
+
+/* MEMORY & FACTS */
+async function openMemoryModal(){
+  const m = document.getElementById("memoryModal");
+  if(!m) return;
+  m.classList.add("active");
+  loadFacts();
+}
+function closeMemoryModal(){ document.getElementById("memoryModal")?.classList.remove("active"); }
+
+async function loadFacts(){
+  const list = document.getElementById("memoryFactsList");
+  const cntLbl = document.getElementById("memCountLabel");
+  const chips = document.getElementById("memChipsContainer");
+  if(!list) return;
+  try{
+    const res = await fetch("/api/memory/facts");
+    if(!res.ok) return;
+    const d = await res.json();
+    const facts = d.facts || [];
+    if(cntLbl) cntLbl.textContent = `${facts.length} fact${facts.length === 1 ? '' : 's'} stored`;
+    if(!facts.length){
+      list.innerHTML = '<span style="color:var(--text-faint); font-size:12px;">No facts stored yet.</span>';
+      return;
+    }
+    list.innerHTML = facts.map(f => `
+      <div style="background:var(--bg-input); padding:8px 12px; border-radius:8px; border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="color:var(--text-main); font-size:12.5px;">${escapeHtml(f.fact)}</div>
+          <div style="font-size:10.5px; color:var(--text-faint); margin-top:2px;">Tags: ${(f.tags||[]).join(", ") || "general"} • ${f.created_at ? f.created_at.split(' ')[0] : ''}</div>
+        </div>
+        <button class="doc-item-del" onclick="handleDeleteFact('${f.id}')" title="Delete fact">✕</button>
+      </div>
+    `).join("");
+    if(chips && facts.length){
+      chips.innerHTML = facts.slice(0, 4).map(f => `<span class="mem-chip" onclick="openMemoryModal()" title="${escapeHtml(f.fact)}">${escapeHtml(f.fact.slice(0, 16))}...</span>`).join("");
+    }
+  }catch(_){}
+}
+
+async function handleAddFact(){
+  const inp = document.getElementById("newFactInput");
+  const val = inp.value.trim();
+  if(!val) return;
+  try{
+    const res = await fetch("/api/memory/facts", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({fact: val, tags: ["user", "profile"]})
+    });
+    if(res.ok){
+      inp.value = "";
+      loadFacts();
+    }
+  }catch(e){ alert("Error: " + e.message); }
+}
+
+async function handleDeleteFact(fid){
+  try{
+    const res = await fetch(`/api/memory/facts/${fid}`, {method: "DELETE"});
+    if(res.ok) loadFacts();
+  }catch(_){}
+}
+
+/* RESEARCH HUB */
+let currentResearchTab = "offline";
+async function loadResearchStatus(){
+  const st = document.getElementById("researchStatusText");
+  try{
+    const res = await fetch("/api/research/status");
+    if(res.ok){
+      const d = await res.json();
+      if(st) st.innerHTML = d.online_available ? `<span style="color:var(--green);">● Online Browsing & Offline Vault Available</span>` : `<span style="color:var(--amber);">⚡ Offline Mode Only (Internet unreachable)</span>`;
+    }
+  }catch(_){}
+  loadSavedPages();
+}
+
+function switchResearchTab(tab){
+  currentResearchTab = tab;
+  document.getElementById("btnResearchOffline")?.classList.toggle("sec", tab !== "offline");
+  document.getElementById("btnResearchOnline")?.classList.toggle("sec", tab !== "online");
+  const inp = document.getElementById("researchSearchInput");
+  if(inp){
+    inp.placeholder = (tab === "offline") ? "Search offline research database & manuals..." : "Live private web search via DuckDuckGo...";
+  }
+}
+
+async function executeResearchSearch(){
+  const q = document.getElementById("researchSearchInput").value.trim();
+  const list = document.getElementById("researchResultsList");
+  if(!q) return;
+  list.innerHTML = `<div style="font-size:12.5px; color:var(--text-faint);">Searching ${currentResearchTab === "offline" ? "offline vault" : "live web"}...</div>`;
+  try{
+    const ep = (currentResearchTab === "offline") ? `/api/research/search/offline?q=${encodeURIComponent(q)}` : `/api/research/search/online?q=${encodeURIComponent(q)}`;
+    const res = await fetch(ep);
+    const d = await res.json();
+    const results = d.results || [];
+    if(!results.length){
+      list.innerHTML = `<div style="font-size:12.5px; color:var(--text-faint);">${d.error || "No matching results found."}</div>`;
+      return;
+    }
+    list.innerHTML = results.map(r => `
+      <div style="background:var(--bg-input); padding:10px 14px; border-radius:10px; border:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:var(--coral); font-size:13.5px;">${escapeHtml(r.title || "Untitled")}</strong>
+          ${r.score ? `<span style="font-size:11px; color:var(--green);">Score: ${r.score}</span>` : ''}
+        </div>
+        ${r.url ? `<div style="font-size:11px; color:var(--text-faint); margin:2px 0;">🔗 ${escapeHtml(r.url)}</div>` : ''}
+        <div style="font-size:12.5px; color:var(--text-main); margin-top:6px; line-height:1.4;">${escapeHtml(r.snippet || "")}</div>
+        <div style="margin-top:8px; display:flex; gap:6px;">
+          <button class="action-btn-sm sec" onclick="sendStarter('Analyze research: ${escapeHtml(r.title || q)}')">Ask AI About This</button>
+          ${currentResearchTab === "online" ? `<button class="action-btn-sm sec" onclick="quickSaveResult('${encodeURIComponent(r.title)}', '${encodeURIComponent(r.snippet)}', '${encodeURIComponent(r.url)}')">+ Save to Offline Vault</button>` : ''}
+        </div>
+      </div>
+    `).join("");
+  }catch(e){
+    list.innerHTML = `<div style="color:var(--red); font-size:12.5px;">Search failed: ${escapeHtml(e.message)}</div>`;
+  }
+}
+
+async function loadSavedPages(){
+  const list = document.getElementById("researchResultsList");
+  if(!list) return;
+  try{
+    const res = await fetch("/api/research/pages");
+    if(res.ok){
+      const d = await res.json();
+      const pages = d.pages || [];
+      if(!pages.length){
+        list.innerHTML = '<div style="font-size:12.5px; color:var(--text-faint);">No saved research pages yet. Use "+ Save Article" to add field guides.</div>';
+        return;
+      }
+      list.innerHTML = pages.map(p => `
+        <div style="background:var(--bg-input); padding:10px 14px; border-radius:10px; border:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="color:var(--coral); font-size:13.5px;">${escapeHtml(p.title)}</strong>
+            <span style="font-size:11px; color:var(--text-faint);">${p.saved_at || ''}</span>
+          </div>
+          ${p.url ? `<div style="font-size:11px; color:var(--text-faint); margin:2px 0;">🔗 ${escapeHtml(p.url)}</div>` : ''}
+          <div style="font-size:12.5px; color:var(--text-main); margin-top:6px; line-height:1.4;">${escapeHtml(p.snippet || '')}</div>
+          <div style="margin-top:8px;">
+            <button class="action-btn-sm sec" onclick="sendStarter('Explain in depth from saved article: ${escapeHtml(p.title)}')">Ask AI About This</button>
+          </div>
+        </div>
+      `).join("");
+    }
+  }catch(_){}
+}
+
+function openSavePageModal(){ document.getElementById("savePageModal")?.classList.add("active"); }
+function closeSavePageModal(){ document.getElementById("savePageModal")?.classList.remove("active"); }
+
+async function handleSavePageSubmit(){
+  const title = document.getElementById("savePageTitle").value.trim();
+  const url = document.getElementById("savePageUrl").value.trim();
+  const content = document.getElementById("savePageContent").value.trim();
+  if(!title || !content){ alert("Title and content are required."); return; }
+  try{
+    const res = await fetch("/api/research/pages", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({title: title, url: url, content: content, tags: ["research", "field"]})
+    });
+    if(res.ok){
+      closeSavePageModal();
+      document.getElementById("savePageTitle").value = "";
+      document.getElementById("savePageUrl").value = "";
+      document.getElementById("savePageContent").value = "";
+      loadSavedPages();
+    }
+  }catch(e){ alert("Error: " + e.message); }
+}
+
+async function quickSaveResult(et, es, eu){
+  try{
+    await fetch("/api/research/pages", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({title: decodeURIComponent(et), content: decodeURIComponent(es), url: decodeURIComponent(eu), tags: ["online_clipped"]})
+    });
+    alert("Saved to offline research vault.");
+  }catch(_){}
+}
+
+// Init
+fetch("/hardware").then(r=>r.json()).then(d=>{
+  if(d.installed_models&&d.installed_models.length){
+    S.models=d.installed_models;
+    S.model=d.preferred_model||d.installed_models[0];
+    document.getElementById("currentModelName").textContent=S.model;
+    document.getElementById("rpModel").textContent=S.model;
+    document.getElementById("composerModelLabel").textContent=S.model+" session";
+  }
+}).catch(()=>{});
+loadDocsList();
+loadRecentChats();
+loadFacts();
+setMode("chat");
+
+// Brain
+if(window.Brain){Brain.mount({canvas:"#brainCv",info:"#brainInfo",dot:"#brainDot",stats:{stage:"#brainStage",model:"#brainModel",tokens:"#brainTokens",speed:"#brainSpeed",time:"#brainTime"}});}
+function toggleBrainLite(){if(!window.Brain)return;const l=!Brain.isLite();Brain.setLite(l);const b=document.getElementById("brainLiteBtn");if(b)b.textContent=l?"⚡ Normal":"⚡ Lite Mode";}
+function runBrainSample(m){if(!window.Brain)return;Brain.setMode(m);Brain.replay(Brain.sample(m),1.25);}
+function replaySamplePrompt(){if(!window.Brain)return;runBrainSample(S.mode==="brain"?"chat":S.mode);}
+
+/* SURVIVAL */
+function switchSurvivalTab(t,btn){
+  document.querySelectorAll(".survival-tab-btn").forEach(b=>b.classList.remove("active"));
+  if(btn)btn.classList.add("active");
+  document.querySelectorAll(".tool-panel").forEach(p=>p.classList.remove("active"));
+  const tgt=document.getElementById("panel"+t.charAt(0).toUpperCase()+t.slice(1));
+  if(tgt)tgt.classList.add("active");
+  if(t==="bulletin")loadBulletin();
+  if(t==="vault")loadSurvivalVault();
+  if(t==="map"){
+    setTimeout(()=>{
+      if(window.SurvivalMap){
+        SurvivalMap.init("survivalHubMapCv");
+        SurvivalMap.map?.invalidateSize();
+      }
+    },60);
+  }
+}
+
+function openMapAndPin(){
+  if(S.mode!=="map"){
+    setMode("map");
+  }else{
+    if(navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(pos=>{
+        const lat=pos.coords.latitude.toFixed(5), lon=pos.coords.longitude.toFixed(5);
+        const inp=document.getElementById("promptInput");
+        inp.value=`Current GPS coordinates: ${lat}° N, ${lon}° E. Identify nearest emergency shelters, potable water sources, and tactical evacuation routes.`;
+        setMode("chat");
+        inp.focus();
+      },()=>{
+        setMode("chat");
+      });
+    }else{
+      setMode("chat");
+    }
+  }
+}
+
+function calcRations(){const aEl=document.getElementById("ratAdults");if(!aEl)return;const a=Math.max(1,parseInt(aEl.value)||1),c=Math.max(0,parseInt(document.getElementById("ratChildren").value)||0),d=Math.max(1,parseInt(document.getElementById("ratDays").value)||1),cl=parseFloat(document.getElementById("ratClimate").value)||1,ac=parseFloat(document.getElementById("ratActivity").value)||1;const dr=(a*3+c*1.5)*cl*ac,co=(a+c)*1.5,hy=(a+c)*1.5,tw=Math.round((dr+co+hy)*d);const dc=Math.round((a*2200+c*1600)*ac),gc=dc*d;document.getElementById("resTotalWater").textContent=`${tw} Liters`;document.getElementById("resWaterBreakdown").textContent=`Drinking: ${Math.round(dr*d)}L • Cooking: ${Math.round(co*d)}L • Hygiene: ${Math.round(hy*d)}L`;document.getElementById("resTotalCalories").textContent=`${gc.toLocaleString()} kcal`;document.getElementById("resCalorieDaily").textContent=`Daily: ${dc.toLocaleString()} kcal/day`;}
+
+function calcPower(){const wEl=document.getElementById("pwrSolarWatts");if(!wEl)return;const w=Math.max(0,parseFloat(wEl.value)||0),sh=Math.max(0,parseFloat(document.getElementById("pwrSunHours").value)||0),ba=Math.max(0,parseFloat(document.getElementById("pwrBatteryAh").value)||0),be=parseFloat(document.getElementById("pwrBatType").value)||0.5;const dg=Math.round(w*sh*0.85);let dl=0;if(document.getElementById("devLaptop")?.checked)dl+=135;if(document.getElementById("devPhone")?.checked)dl+=30;if(document.getElementById("devLED")?.checked)dl+=50;if(document.getElementById("devRadio")?.checked)dl+=30;const bal=dg-dl,ub=Math.round(ba*12*be),ah=dl>0?(ub/(dl/24)).toFixed(1):"999+";const bE=document.getElementById("resPowerBalance");if(bE){bE.textContent=bal>=0?`+${bal} Wh / day (Surplus)`:`${bal} Wh / day (Deficit)`;bE.style.color=bal>=0?"var(--green)":"var(--red)";}document.getElementById("resPowerSub").textContent=`Generation: ${dg} Wh • Load: ${dl} Wh`;document.getElementById("resBatteryHours").textContent=`${ah} Hours`;document.getElementById("resBatteryWh").textContent=`${ub} Wh usable`;}
+
+/* MORSE */
+const MORSE_MAP={A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",1:".----",2:"..---",3:"...--",4:"....-",5:".....",6:"-....",7:"--...",8:"---..",9:"----.",0:"-----"," ":" "};
+let beaconRunning=false,audioCtx=null;
+function textToMorse(t){return t.toUpperCase().split("").map(c=>MORSE_MAP[c]||"").join(" ");}
+function updateMorseDisplay(){const el=document.getElementById("beaconText");if(!el)return;const m=textToMorse(el.value.trim()||"SOS");const d=document.getElementById("morseCodeDisplay");if(d)d.textContent=m;const st=document.getElementById("strobeMorseText");if(st)st.textContent=`${(el.value.trim()||"SOS").toUpperCase()} (${m})`;}
+document.getElementById("beaconText")?.addEventListener("input",updateMorseDisplay);
+async function playMorseTone(dur){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")await audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.value=750;g.gain.setValueAtTime(0.3,audioCtx.currentTime);o.connect(g);g.connect(audioCtx.destination);o.start();return new Promise(r=>setTimeout(()=>{try{o.stop();}catch{}r();},dur));}catch{return new Promise(r=>setTimeout(r,dur));}}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+async function startAudioBeacon(){if(beaconRunning)return;beaconRunning=true;const st=document.getElementById("beaconStatus");if(st)st.textContent="🔊 Transmitting...";const u=140,txt=document.getElementById("beaconText")?.value.trim()||"SOS",mo=textToMorse(txt);while(beaconRunning){for(const c of mo){if(!beaconRunning)break;if(c===".")await playMorseTone(u),await sleep(u);else if(c==="-")await playMorseTone(u*3),await sleep(u);else if(c===" ")await sleep(u*2);}await sleep(u*7);}if(st)st.textContent="Idle";}
+let strobeRunning=false;
+async function openStrobeSOS(){const ov=document.getElementById("beaconStrobeOverlay");if(!ov)return;ov.classList.add("active");strobeRunning=true;updateMorseDisplay();const u=180,txt=document.getElementById("beaconText")?.value.trim()||"SOS",mo=textToMorse(txt);while(strobeRunning){for(const c of mo){if(!strobeRunning)break;if(c==="."||c==="-"){ov.style.backgroundColor="#fff";await sleep(c==="."?u:u*3);ov.style.backgroundColor="#000";await sleep(u);}else if(c===" ")await sleep(u*2);}await sleep(u*6);}}
+function closeStrobeSOS(){strobeRunning=false;const ov=document.getElementById("beaconStrobeOverlay");if(ov){ov.classList.remove("active");ov.style.backgroundColor="#000";}}
+function stopBeacon(){beaconRunning=false;strobeRunning=false;const st=document.getElementById("beaconStatus");if(st)st.textContent="Stopped";closeStrobeSOS();}
+function filterRadio(){const q=document.getElementById("radioFilter").value.toLowerCase();document.querySelectorAll("#radioTbody tr").forEach(r=>{r.style.display=r.textContent.toLowerCase().includes(q)?"":"none";});}
+
+/* BULLETIN */
+async function loadBulletin(){const f=document.getElementById("bulletinFeed");if(!f)return;try{const r=await fetch("/api/bulletin");const d=await r.json();if(!d.posts||!d.posts.length){f.innerHTML='<div style="font-size:12.5px;color:var(--text-faint);">No posts yet.</div>';return;}f.innerHTML=d.posts.map(p=>{const sos=p.category==="SOS";return`<div class="bulletin-card"><div style="display:flex;justify-content:space-between;align-items:center;"><div style="display:flex;align-items:center;gap:8px;"><span class="${sos?'badge-sos':'badge-info'}">${escapeHtml(p.category)}</span><strong style="color:var(--text-main);font-size:13px;">${escapeHtml(p.name)}</strong>${p.location?`<span style="font-size:11.5px;color:var(--text-faint);">📍 ${escapeHtml(p.location)}</span>`:''}</div><span style="font-size:11px;color:var(--text-faint);">${escapeHtml(p.time)}</span></div><div style="font-size:13px;color:var(--text-main);line-height:1.4;">${escapeHtml(p.message)}</div>${p.contact?`<div style="font-size:11.5px;color:var(--coral);">📞 ${escapeHtml(p.contact)}</div>`:''}</div>`;}).join("");}catch(e){f.innerHTML=`<div style="font-size:12px;color:var(--red);">Failed: ${escapeHtml(e.message)}</div>`;}}
+async function postBulletin(){const n=document.getElementById("bName").value.trim()||"Anonymous",c=document.getElementById("bCategory").value,l=document.getElementById("bLocation").value.trim(),co=document.getElementById("bContact").value.trim(),m=document.getElementById("bMessage").value.trim();if(!m){alert("Write a message first.");return;}try{const r=await fetch("/api/bulletin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:n,category:c,location:l,contact:co,message:m})});if(r.ok){document.getElementById("bMessage").value="";loadBulletin();}}catch(e){alert("Error: "+e.message);}}
+
+/* SURVIVAL VAULT */
+async function loadSurvivalVault(){const c=document.getElementById("survivalVaultAccordion");if(!c)return;try{const r=await fetch("/api/survival/knowledge");const d=await r.json();if(!d.sections||!d.sections.length){c.innerHTML='<div style="font-size:12.5px;color:var(--text-faint);">No manual found.</div>';return;}c.innerHTML=d.sections.map(sec=>`<div style="margin-bottom:12px;"><div style="font-weight:600;font-size:13px;color:var(--coral);margin-bottom:6px;">${sec.icon||'📌'} ${escapeHtml(sec.title)}</div>${sec.items.map(item=>`<div class="vault-accordion-item"><div class="vault-accordion-head" onclick="toggleVaultItem(this)"><span>${item.urgent?'🚨 ':''}${escapeHtml(item.name)}</span><span style="font-size:11px;color:var(--text-faint);">▼</span></div><div class="vault-accordion-body"><ol style="margin-left:18px;display:flex;flex-direction:column;gap:6px;">${item.steps.map(s=>`<li>${escapeHtml(s)}</li>`).join("")}</ol>${item.warnings?`<div style="margin-top:8px;padding:6px 10px;background:rgba(239,68,68,0.15);border-left:3px solid var(--red);border-radius:4px;color:#fca5a5;font-size:12px;"><strong>WARNING:</strong> ${escapeHtml(item.warnings)}</div>`:''}<div style="margin-top:10px;text-align:right;"><button class="action-btn-sm sec" onclick="sendStarter('Explain in depth: ${escapeHtml(item.name)}')">Ask AI About This</button></div></div></div>`).join("")}</div>`).join("");}catch(e){c.innerHTML=`<div style="font-size:12px;color:var(--red);">Failed: ${escapeHtml(e.message)}</div>`;}}
+function toggleVaultItem(h){const b=h.nextElementSibling;b.classList.toggle("open");const a=h.querySelector("span:last-child");if(a)a.textContent=b.classList.contains("open")?"▲":"▼";}
+</script>
+</body>
+</html>
+

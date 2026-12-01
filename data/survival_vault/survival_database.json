@@ -1,0 +1,212 @@
+{
+  "sections": [
+    {
+      "id": "first_aid",
+      "title": "Trauma & Emergency First Aid",
+      "icon": "🚑",
+      "items": [
+        {
+          "name": "Severe Bleeding & Improvised Tourniquet",
+          "urgent": true,
+          "steps": [
+            "Apply direct, firm pressure over wound with clean cloth or hands immediately.",
+            "If arterial bleeding (spurting/dark pool) on limb cannot be controlled, place a tourniquet 2-3 inches ABOVE the wound (never over a joint).",
+            "Improvised Tourniquet: Wrap a wide cloth (at least 2 inches wide, like a scarf or belt) around limb, tie a half-knot, place a rigid stick/rod, tie a full knot over it, twist stick until bleeding stops, and lock stick in place with another tie.",
+            "Mark the EXACT application time on the patient's forehead (e.g. 'TK 14:30'). Never remove or loosen a tourniquet once applied."
+          ],
+          "warnings": "Do NOT use thin wire or paracord alone (cuts tissue). Do NOT release tourniquet to 'test' bleeding."
+        },
+        {
+          "name": "CPR Protocol (Adult & Child)",
+          "urgent": true,
+          "steps": [
+            "Check responsiveness and breathing. If unresponsive and not breathing normally, begin CPR.",
+            "Chest Compressions: Interlock hands on center of chest. Push hard and fast at 100-120 compressions per minute (depth: 2 to 2.4 inches / 5 cm).",
+            "Compression to Breath Ratio: 30 compressions followed by 2 gentle rescue breaths (tilt head, pinch nose, blow until chest rises).",
+            "Continue without stopping until emergency help arrives, an AED is ready, or the person shows obvious signs of life."
+          ],
+          "warnings": "Do NOT interrupt compressions for more than 10 seconds. Minimize pauses."
+        },
+        {
+          "name": "Oral Rehydration Salts (ORS) Life-Saving Formula",
+          "urgent": false,
+          "steps": [
+            "Mix into 1 Liter (about 4.2 cups) of clean boiled/purified drinking water:",
+            "6 level teaspoons of Sugar (approx. 25 grams).",
+            "1/2 level teaspoon of Salt (approx. 2.5 grams).",
+            "Stir until fully dissolved. The liquid should taste no saltier than tears.",
+            "Administer in small frequent sips for severe diarrhea, cholera, heat exhaustion, or blood loss recovery."
+          ],
+          "warnings": "Too much salt can be fatal, especially for infants. Measure carefully."
+        },
+        {
+          "name": "Burn Triage & Treatment",
+          "urgent": false,
+          "steps": [
+            "Cool the burn immediately under cool, clean running water for at least 20 minutes.",
+            "Remove rings, tight clothing, or jewelry near burn area before swelling begins.",
+            "Cover loosely with a clean, sterile, non-adherent dressing or clean plastic wrap.",
+            "Keep patient warm with a blanket over unburned areas (burns cause rapid hypothermia)."
+          ],
+          "warnings": "NEVER apply ice, butter, oil, toothpaste, or ointments. Do NOT break blisters."
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "title": "Water Sourcing & Purification",
+      "icon": "💧",
+      "items": [
+        {
+          "name": "Boiling Protocol",
+          "urgent": false,
+          "steps": [
+            "Filter cloudy water through cotton cloth, sand, or coffee filter first.",
+            "Bring water to a vigorous, continuous rolling boil for at least 1 full minute.",
+            "If at altitudes above 2,000 meters (6,500 ft), boil for a full 3 minutes.",
+            "Allow to cool naturally; pour between clean containers to restore oxygen/taste."
+          ],
+          "warnings": "Boiling kills pathogens, bacteria, and parasites, but does not remove chemical contaminants or heavy metals."
+        },
+        {
+          "name": "Household Bleach Disinfection",
+          "urgent": false,
+          "steps": [
+            "Use only plain, unscented household liquid chlorine bleach (6% to 8.25% sodium hypochlorite).",
+            "Clear Water: Add 2 drops of bleach per 1 Liter (or 8 drops per gallon).",
+            "Cloudy / Murky Water: Add 4 drops of bleach per 1 Liter (or 16 drops per gallon).",
+            "Mix thoroughly and let stand covered for at least 30 minutes.",
+            "Water should have a slight chlorine scent. If no chlorine scent, repeat dose once and wait another 15 minutes."
+          ],
+          "warnings": "NEVER use scented bleach, color-safe bleach, splashless bleach, or pool shock."
+        },
+        {
+          "name": "SODIS (Solar Water Disinfection)",
+          "urgent": false,
+          "steps": [
+            "Collect clean, clear PET plastic bottles (under 2 Liters, recycle symbol #1).",
+            "Fill bottle 3/4 full, shake vigorously for 20 seconds to aerate with oxygen, then fill completely.",
+            "Place horizontally on a reflective surface (like corrugated iron roof or aluminum foil).",
+            "Expose to direct sunlight for at least 6 hours (or 2 full days if overcast)."
+          ],
+          "warnings": "Does not work in glass bottles (glass blocks UV-A radiation) or cloudy water with turbidity over 30 NTU."
+        }
+      ]
+    },
+    {
+      "id": "foraging",
+      "title": "Food & Foraging Safety",
+      "icon": "🌿",
+      "items": [
+        {
+          "name": "Universal Edibility Test (UET)",
+          "urgent": false,
+          "steps": [
+            "Test only ONE plant part at a time (root, stem, leaf, or fruit).",
+            "1. Smell: Crush the plant. Discard if it smells of almonds, peaches, or rot.",
+            "2. Contact: Rub crushed plant on the sensitive inside of your wrist or elbow. Wait 15 minutes. Check for rash, itching, or redness.",
+            "3. Lip: Touch a small piece to outer lip for 3 minutes. Check for burning or numbness.",
+            "4. Tongue: Place on tip of tongue for 15 minutes. Do not swallow. Note any bitter or burning sensation.",
+            "5. Chew: Chew a small piece and hold in mouth for 15 minutes without swallowing.",
+            "6. Swallow: Swallow that single small piece. Wait 8 hours without eating anything else.",
+            "7. If no stomach pain, nausea, or cramping occurs after 8 hours, eat a small handful and wait another 8 hours."
+          ],
+          "warnings": "NEVER perform the UET on mushrooms or fungi. Deadly mushrooms show no immediate symptoms until liver failure 24-48 hours later."
+        },
+        {
+          "name": "Universal Toxic Plant Flags",
+          "urgent": false,
+          "steps": [
+            "Avoid plants with white or milky sap (with rare exceptions like dandelion).",
+            "Avoid plants with umbrella-shaped flower clusters (resembles poison hemlock).",
+            "Avoid wild plants that smell of cyanide / bitter almond / peach pits.",
+            "Avoid foliage with fine spines, thorns, or hairs unless cooked thoroughly.",
+            "Avoid 3-leaved clusters (poison ivy / poison oak pattern)."
+          ],
+          "warnings": "When in doubt, prioritize water. Humans can survive 3 weeks without food, but only 3 days without water."
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "title": "Off-Grid Power & Improvised Energy",
+      "icon": "⚡",
+      "items": [
+        {
+          "name": "12V Car Battery Emergency Power Extraction",
+          "urgent": false,
+          "steps": [
+            "A standard 12V automotive battery holds ~500 to 700 Wh of usable energy.",
+            "Positive (+) is RED, Negative (-) is BLACK. Always connect Positive first, Negative second.",
+            "To step down 12V to 5V USB: Use a standard 12V car cigarette-lighter USB adapter. Strip wire, connect center pin to Positive (+) and side spring wings to Negative (-).",
+            "To prevent killing the battery, do not discharge a flooded lead-acid battery below 11.9V (50% depth of discharge)."
+          ],
+          "warnings": "Lead-acid batteries emit flammable hydrogen gas while charging. Keep sparks and open flames far away. Never short terminals directly."
+        },
+        {
+          "name": "Solar Angle & Daily Yield Optimization",
+          "urgent": false,
+          "steps": [
+            "Face panels TRUE SOUTH in the Northern Hemisphere (TRUE NORTH in the Southern Hemisphere).",
+            "Panel Tilt Angle: Set tilt equal to your latitude. (Winter: Latitude + 15°; Summer: Latitude - 15°).",
+            "Keep panels clean of dust and ash, as a thin film of soot can reduce output by 40%."
+          ],
+          "warnings": "Solar panels produce live DC current immediately upon sunlight exposure. Cover panels with cardboard while wiring."
+        }
+      ]
+    },
+    {
+      "id": "radio",
+      "title": "Emergency Radio Frequencies",
+      "icon": "📻",
+      "items": [
+        {
+          "name": "Critical Calling & Distress Frequencies",
+          "urgent": true,
+          "steps": [
+            "VHF Marine Channel 16: 156.800 MHz (International distress & calling for all vessels).",
+            "Aviation Emergency Guard: 121.500 MHz AM (Civilian) & 243.000 MHz (Military).",
+            "Amateur (HAM) 2-Meter Simplex Calling: 146.520 MHz FM (North America) / 145.500 MHz (Europe/India).",
+            "Amateur (HAM) 70-Centimeter Calling: 446.000 MHz FM / 433.500 MHz.",
+            "CB Radio Channel 9: 27.065 MHz AM (Emergency calling & highway assistance).",
+            "CB Radio Channel 19: 27.185 MHz AM (Trucker / highway communications).",
+            "FRS / GMRS Channel 1: 462.5625 MHz (Common walkie-talkie emergency coordination).",
+            "NOAA Weather Radio (NWR): 162.400, 162.425, 162.450, 162.475, 162.500, 162.525, 162.550 MHz."
+          ],
+          "warnings": "Monitor frequencies silently before transmitting. Speak slowly: State your location, nature of emergency, number of people, and immediate needs."
+        }
+      ]
+    },
+    {
+      "id": "signaling",
+      "title": "Signaling & Navigation",
+      "icon": "🧭",
+      "items": [
+        {
+          "name": "Shadow-Stick Compass Method",
+          "urgent": false,
+          "steps": [
+            "1. Push a straight 1-meter (3 ft) stick vertically into level, clear ground.",
+            "2. Mark the exact tip of the stick's shadow with a small peg or stone (Point W).",
+            "3. Wait 15 to 20 minutes until the shadow moves at least a few inches.",
+            "4. Mark the new position of the shadow tip with another stone (Point E).",
+            "5. Draw a straight line between the two stones. Point W is WEST, Point E is EAST.",
+            "6. Stand with Point W on your left and Point E on your right: you are facing TRUE NORTH."
+          ],
+          "warnings": "Works in both northern and southern hemispheres on any sunny day regardless of latitude."
+        },
+        {
+          "name": "Morse Code Emergency Signals",
+          "urgent": false,
+          "steps": [
+            "SOS: . . .   - - -   . . . (3 short dots, 3 long dashes, 3 short dots).",
+            "Timing: A dash is 3 times the length of a dot. Space between letters is 3 dots. Space between words is 7 dots.",
+            "Visual: Flash flashlight or reflect mirror towards aircraft or rescue towers.",
+            "Ground-to-Air Signals on Open Field: Trample snow/dirt or lay logs in letters at least 3m (10ft) tall: 'V' = Require Assistance, 'X' = Require Medical Assistance, '->' = Heading in this direction."
+          ],
+          "warnings": "Aircraft will acknowledge seeing your ground signal by rocking their wings or flashing green lights."
+        }
+      ]
+    }
+  ]
+}

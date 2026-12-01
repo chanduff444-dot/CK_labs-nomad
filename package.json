@@ -1,0 +1,22 @@
+{
+  "name": "offline-translation-summarization",
+  "version": "1.0.0",
+  "description": "AI-powered local offline translation and text summarization using Ollama.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js"
+  },
+  "keywords": [
+    "ollama",
+    "offline",
+    "translation",
+    "summarization"
+  ],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  }
+}

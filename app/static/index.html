@@ -1,0 +1,2677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#121110">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Chandu AI Lab – Offline AI Assistant</title>
+<style>
+/* =========================================================
+   DESIGN TOKENS & RESET
+   ========================================================= */
+:root {
+  --bg-main:       #181716;
+  --bg-sidebar:    #121110;
+  --bg-card:       #21201d;
+  --bg-input:      #262522;
+  --bg-hover:      #2c2a26;
+  --border:        #33312c;
+  --border-focus:  #4a4740;
+
+  --text-main:     #eae7e2;
+  --text-muted:    #a6a29a;
+  --text-faint:    #737069;
+  
+  --coral:         #d97757;
+  --coral-hover:   #e2876a;
+  --coral-dim:     rgba(217, 119, 87, 0.15);
+
+  --green:         #4ade80;
+  --red:           #ef4444;
+  --font-serif:    "Charter", "Georgia", "Cambria", "Times New Roman", serif;
+  --font-sans:     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+  --font-mono:     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sat: env(safe-area-inset-top, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg-main);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* =========================================================
+   APP CONTAINER LAYOUT
+   ========================================================= */
+.app-container {
+  display: flex;
+  height: 100%;
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;
+  position: relative;
+}
+
+/* SIDEBAR OVERLAY FOR MOBILE */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 90;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.sidebar-overlay.open {
+  display: block;
+  opacity: 1;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 275px;
+  min-width: 275px;
+  height: 100%;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 100;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 14px 6px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  width: 26px;
+  height: 26px;
+  color: var(--coral);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text-main);
+}
+
+.sidebar-close-btn {
+  display: none;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.sidebar-close-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-main);
+}
+
+.new-chat-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  margin-bottom: 20px;
+}
+.new-chat-btn:hover, .new-chat-btn:active {
+  background: var(--bg-hover);
+  border-color: var(--border-focus);
+}
+
+.nav-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  padding: 0 10px 8px 10px;
+  font-weight: 600;
+}
+
+.nav-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 14px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+.nav-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-main);
+}
+.nav-item.active {
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-weight: 500;
+}
+.nav-item.active svg {
+  color: var(--coral);
+}
+.nav-item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--text-faint);
+}
+
+/* DOCUMENT & KNOWLEDGE BASE SECTION IN SIDEBAR */
+.doc-box {
+  margin-top: auto;
+  padding: 14px 10px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.doc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--text-faint);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.doc-count-badge {
+  background: var(--coral-dim);
+  color: var(--coral);
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-size: 10.5px;
+}
+.doc-drop {
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 12px 10px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  transition: all 0.15s;
+  background: var(--bg-card);
+}
+.doc-drop:hover {
+  border-color: var(--coral);
+  color: var(--text-main);
+}
+.sidebar-docs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 140px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.doc-item-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.doc-item-pill span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 170px;
+}
+.doc-item-del {
+  cursor: pointer;
+  color: var(--text-faint);
+  font-size: 13px;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.doc-item-del:hover {
+  color: var(--red);
+  background: var(--bg-hover);
+}
+
+/* =========================================================
+   MAIN VIEW AREA
+   ========================================================= */
+.main-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  height: 100dvh;
+  position: relative;
+  background: var(--bg-main);
+  overflow: hidden;
+}
+
+/* TOP HEADER */
+.header-bar {
+  height: 56px;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(24, 23, 22, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 20;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.menu-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.menu-btn:hover, .menu-btn:active {
+  background: var(--bg-hover);
+  color: var(--text-main);
+}
+.model-pill-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.15s;
+  max-width: 240px;
+}
+.model-pill-selector:hover {
+  border-color: var(--border-focus);
+  background: var(--bg-hover);
+}
+.model-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.4);
+}
+.model-name-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mobile-newchat-btn {
+  display: none;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.mobile-newchat-btn:hover {
+  background: var(--bg-hover);
+}
+.offline-badge {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(74, 222, 128, 0.08);
+  border: 1px solid rgba(74, 222, 128, 0.2);
+}
+.offline-badge svg {
+  color: var(--green);
+}
+
+/* =========================================================
+   MOBILE & TABLET QUICK MODE BAR
+   ========================================================= */
+.quick-mode-bar {
+  display: none;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 8px 12px;
+  gap: 6px;
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.quick-mode-bar::-webkit-scrollbar { display: none; }
+.quick-mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.quick-mode-chip:active {
+  transform: scale(0.96);
+}
+.quick-mode-chip.active {
+  background: var(--coral-dim);
+  border-color: var(--coral);
+  color: var(--text-main);
+  font-weight: 500;
+}
+
+/* =========================================================
+   CHAT STREAM
+   ========================================================= */
+.chat-stream {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 20px 170px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.stream-inner {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* WELCOME SCREEN */
+.welcome-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin-top: 6vh;
+  gap: 16px;
+  width: 100%;
+}
+.claude-burst {
+  width: 46px;
+  height: 46px;
+  color: var(--coral);
+  margin-bottom: 2px;
+}
+.welcome-title {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--text-main);
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.welcome-sub {
+  font-size: 15px;
+  color: var(--text-muted);
+  max-width: 520px;
+  line-height: 1.5;
+}
+
+.starter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 720px;
+  margin-top: 20px;
+}
+.starter-card {
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  line-height: 1.45;
+}
+.starter-card:hover, .starter-card:active {
+  background: var(--bg-hover);
+  border-color: var(--border-focus);
+  color: var(--text-main);
+  transform: translateY(-1px);
+}
+
+/* MESSAGES */
+.msg-row {
+  display: flex;
+  width: 100%;
+  gap: 14px;
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.msg-row.user {
+  justify-content: flex-end;
+}
+.msg-bubble-user {
+  max-width: 82%;
+  padding: 12px 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px 18px 4px 18px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-main);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.msg-row.assistant {
+  justify-content: flex-start;
+}
+.avatar-col {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--coral-dim);
+  color: var(--coral);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.avatar-col svg {
+  width: 17px;
+  height: 17px;
+}
+.msg-body-assistant {
+  flex: 1;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--text-main);
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+/* Citations Pill Box */
+.citations-wrapper {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.citation-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--coral);
+}
+
+.cursor {
+  display: inline-block;
+  width: 6px;
+  height: 17px;
+  background: var(--coral);
+  margin-left: 3px;
+  vertical-align: middle;
+  animation: blink 1s infinite;
+}
+@keyframes blink { 0%, 50% { opacity: 1; } 50.1%, 100% { opacity: 0; } }
+
+/* =========================================================
+   COMPOSER DOCK (FLOATING & RESPONSIVE)
+   ========================================================= */
+.composer-dock {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 20px calc(14px + var(--sab)) 20px;
+  background: linear-gradient(180deg, transparent 0%, rgba(24, 23, 22, 0.95) 35%, var(--bg-main) 100%);
+  pointer-events: none;
+  z-index: 30;
+}
+.composer-box {
+  width: 100%;
+  max-width: 760px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 12px 14px 10px 16px;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: auto;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.composer-box:focus-within {
+  border-color: var(--coral);
+  box-shadow: 0 10px 36px rgba(217, 119, 87, 0.15);
+}
+
+/* Translation toggle header in composer */
+.lang-toggle-bar {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.lang-chip {
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 12px;
+}
+.lang-chip.active {
+  background: var(--coral-dim);
+  border-color: var(--coral);
+  color: var(--coral);
+  font-weight: 500;
+}
+
+.composer-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.composer-textarea {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 15.5px;
+  line-height: 1.45;
+  resize: none;
+  max-height: 160px;
+  min-height: 26px;
+  padding: 4px 0;
+}
+.composer-textarea::placeholder {
+  color: var(--text-faint);
+}
+
+.send-round-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--coral);
+  color: #fff;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s, transform 0.1s;
+}
+.send-round-btn:hover {
+  background: var(--coral-hover);
+}
+.send-round-btn:active {
+  transform: scale(0.92);
+}
+.send-round-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.send-round-btn.stop {
+  background: var(--red);
+}
+
+.composer-footer {
+  font-size: 11.5px;
+  color: var(--text-faint);
+  margin-top: 8px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 90vw;
+}
+
+/* =========================================================
+   SURVIVAL HUB & CRISIS TOOLKIT STYLES
+   ========================================================= */
+.survival-hub {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 760px;
+  margin-top: 14px;
+  text-align: left;
+}
+.crisis-alert-banner {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.crisis-alert-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.crisis-pulse {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 10px var(--red);
+  animation: pulse-ring 1.4s infinite;
+  flex-shrink: 0;
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+  70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+.crisis-alert-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fca5a5;
+  letter-spacing: -0.01em;
+}
+.crisis-alert-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.survival-nav-tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.survival-nav-tabs::-webkit-scrollbar { display: none; }
+.survival-tab-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.survival-tab-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-main);
+}
+.survival-tab-btn.active {
+  background: var(--coral-dim);
+  border-color: var(--coral);
+  color: #fff;
+  font-weight: 500;
+}
+
+.tool-panel {
+  display: none;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  font-size: 13.5px;
+}
+.tool-panel.active {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-field label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+.form-field input, .form-field select, .form-field textarea {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: var(--text-main);
+  font-size: 13.5px;
+  outline: none;
+  font-family: inherit;
+}
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+  border-color: var(--coral);
+}
+.res-card {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.res-val {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--coral);
+}
+
+.radio-table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.radio-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  min-width: 460px;
+}
+.radio-tbl th, .radio-tbl td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.radio-tbl th {
+  color: var(--text-faint);
+  font-size: 11px;
+  text-transform: uppercase;
+  background: var(--bg-input);
+}
+
+.beacon-strobe-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 99999;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px;
+}
+.beacon-strobe-overlay.active {
+  display: flex;
+}
+.stop-beacon-floating-btn {
+  padding: 16px 32px;
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: 35px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 30px rgba(239, 68, 68, 0.8);
+  z-index: 100000;
+}
+
+.action-btn-sm {
+  padding: 9px 16px;
+  background: var(--coral);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.action-btn-sm:hover { opacity: 0.9; }
+.action-btn-sm.sec {
+  background: var(--bg-hover);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+.bulletin-card {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.badge-sos {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+  font-size: 11px;
+  font-weight: bold;
+}
+.badge-info {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(74, 222, 128, 0.2);
+  color: #4ade80;
+  font-size: 11px;
+  font-weight: bold;
+}
+.vault-accordion-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-input);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.vault-accordion-head {
+  padding: 11px 14px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 500;
+  font-size: 13.5px;
+}
+.vault-accordion-head:hover { background: var(--bg-hover); }
+.vault-accordion-body {
+  display: none;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.vault-accordion-body.open { display: block; }
+
+/* =========================================================
+   RESPONSIVE DESIGN (MOBILE & TABLET ADAPTATIONS)
+   ========================================================= */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: min(300px, 84vw);
+    min-width: unset;
+    transform: translateX(-100%);
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.6);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .sidebar-close-btn {
+    display: flex;
+  }
+  .menu-btn {
+    display: inline-flex;
+  }
+  .mobile-newchat-btn {
+    display: flex;
+  }
+  .quick-mode-bar {
+    display: flex;
+  }
+  .header-bar {
+    padding: 0 12px;
+  }
+  .offline-badge span {
+    display: none;
+  }
+  .offline-badge {
+    padding: 6px;
+    border-radius: 50%;
+  }
+  .model-pill-selector {
+    max-width: 140px;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .chat-stream {
+    padding: 16px 12px 145px 12px;
+  }
+  .stream-inner {
+    gap: 20px;
+  }
+  .welcome-title {
+    font-size: 26px;
+  }
+  .welcome-sub {
+    font-size: 14px;
+  }
+  .starter-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .starter-card {
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+  .msg-bubble-user {
+    max-width: 90%;
+    padding: 10px 14px;
+    font-size: 14.5px;
+  }
+  .msg-body-assistant {
+    font-size: 14.5px;
+  }
+
+  /* Prevent iOS zoom on input focus */
+  .composer-textarea {
+    font-size: 16px;
+  }
+  .composer-dock {
+    padding: 0 10px calc(8px + var(--sab)) 10px;
+  }
+  .composer-box {
+    border-radius: 16px;
+    padding: 10px 12px 8px 12px;
+  }
+  .composer-footer {
+    display: none;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .crisis-alert-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .crisis-alert-banner button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .welcome-title {
+    font-size: 22px;
+  }
+  .model-pill-selector {
+    max-width: 110px;
+  }
+}
+
+/* ====================================================================
+   BRAIN UI & 3D NEURAL VISUALIZER STYLES
+   ==================================================================== */
+.brain-header-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(111, 141, 255, 0.12);
+  border: 1px solid rgba(111, 141, 255, 0.28);
+  color: #a5b4fc;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.brain-header-btn:hover {
+  background: rgba(111, 141, 255, 0.2);
+  border-color: rgba(111, 141, 255, 0.5);
+  color: #fff;
+}
+.brain-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6366f1;
+  transition: background 0.3s;
+}
+.brain-pulse-dot.busy {
+  background: #34d399;
+  box-shadow: 0 0 10px #34d399;
+  animation: brainPulse 1s infinite alternate;
+}
+@keyframes brainPulse {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  100% { transform: scale(1.3); opacity: 1; }
+}
+
+.brain-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 900px;
+  margin: 10px auto 20px auto;
+}
+.brain-header-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, rgba(30, 27, 46, 0.75), rgba(20, 20, 28, 0.85));
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  border-radius: 12px;
+}
+.brain-title-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brain-pulse-glow {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #8b5cf6;
+  box-shadow: 0 0 12px #8b5cf6;
+  animation: brainPulse 1.4s infinite alternate;
+}
+.brain-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #c4b5fd;
+  text-transform: uppercase;
+}
+.brain-subtitle {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.brain-quick-actions {
+  display: flex;
+  gap: 8px;
+}
+.brain-ctrl-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.brain-ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #8b5cf6;
+}
+
+.brain-stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+.brain-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.brain-stat-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-faint);
+}
+.brain-stat-val {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+  font-family: var(--font-mono);
+}
+.brain-stat-val.highlight {
+  color: #38bdf8;
+}
+
+.brain-stage-layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 12px;
+  width: 100%;
+}
+@media (max-width: 768px) {
+  .brain-stage-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.brain-canvas-wrapper {
+  position: relative;
+  background: #0d0e15;
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  border-radius: 10px;
+  overflow: hidden;
+  height: 420px;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
+}
+.brain-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.brain-canvas-hint {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+}
+
+.brain-inspector-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  height: 420px;
+}
+.brain-inspector-head {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+}
+.brain-inspector-body {
+  padding: 12px;
+  overflow-y: auto;
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.brain-inspector-body h4 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #38bdf8;
+  margin-bottom: 2px;
+}
+.brain-inspector-body .muted {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.brain-inspector-body .hit {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  color: var(--text-main);
+  white-space: pre-wrap;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+
+.brain-sim-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.brain-sim-label {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.brain-sim-chip {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.brain-sim-chip:hover {
+  background: rgba(139, 92, 246, 0.2);
+  border-color: #8b5cf6;
+  color: #c4b5fd;
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- MOBILE SIDEBAR BACKDROP OVERLAY -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+
+  <!-- SIDEBAR (DRAWER ON MOBILE, PERSISTENT ON DESKTOP) -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <!-- Starburst Icon -->
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L14.2 9.2L21.4 7L16.2 12.8L21.4 18.6L14.2 16.4L12 23.6L9.8 16.4L2.6 18.6L7.8 12.8L2.6 7L9.8 9.2L12 2Z"/>
+          </svg>
+        </div>
+        <div class="brand-title">Chandu AI Lab</div>
+      </div>
+      <button class="sidebar-close-btn" onclick="toggleSidebar(false)" title="Close Sidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <button class="new-chat-btn" onclick="newChat()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      <span>New chat</span>
+    </button>
+
+    <div class="nav-label">Navigation</div>
+    <div class="nav-modes">
+      <button class="nav-item active" data-mode="chat" onclick="setMode('chat')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span>Chat & Reasoning</span>
+      </button>
+
+      <button class="nav-item" data-mode="translate" onclick="setMode('translate')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="2" y1="12" x2="22" y2="12"></line>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+        <span>Translate (Tamil ⇄ Eng)</span>
+      </button>
+
+      <button class="nav-item" data-mode="summarize" onclick="setMode('summarize')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="21" y1="6" x2="3" y2="6"></line>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+          <line x1="21" y1="18" x2="7" y2="18"></line>
+        </svg>
+        <span>Summarize</span>
+      </button>
+
+      <button class="nav-item" data-mode="rag" onclick="setMode('rag')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+        </svg>
+        <span>Ask Documents (RAG)</span>
+      </button>
+
+      <button class="nav-item" data-mode="survival" onclick="setMode('survival')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>🚨 Survival Hub</span>
+      </button>
+
+      <button class="nav-item" data-mode="brain" onclick="setMode('brain')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M12 3a9 9 0 0 0-9 9c0 3.5 2 6.5 5 8v1h8v-1c3-1.5 5-4.5 5-8a9 9 0 0 0-9-9z"></path>
+        </svg>
+        <span>🧠 Neural Brain</span>
+      </button>
+    </div>
+
+    <!-- DOCUMENT KNOWLEDGE BASE IN SIDEBAR -->
+    <div class="doc-box">
+      <div class="doc-header">
+        <span>Knowledge Base</span>
+        <span class="doc-count-badge" id="docCount">0 docs</span>
+      </div>
+      <label class="doc-drop" id="dropArea">
+        + Drop or upload document
+        <input type="file" id="fileUpload" accept=".txt,.md,.pdf,.csv" hidden onchange="handleFileUpload(this)">
+      </label>
+      <div class="sidebar-docs-list" id="sidebarDocsList">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN VIEW -->
+  <main class="main-view">
+    <header class="header-bar">
+      <div class="header-left">
+        <button class="menu-btn" onclick="toggleSidebar(true)" title="Open Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <!-- Model selector pill -->
+        <div class="model-pill-selector" id="modelPill" onclick="cycleModel()" title="Tap to switch active model">
+          <span class="model-indicator"></span>
+          <span class="model-name-text" id="currentModelName">Loading...</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <!-- Quick New Chat icon for mobile -->
+        <button class="mobile-newchat-btn" onclick="newChat()" title="Start New Chat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+
+        <!-- Neural Brain button in header -->
+        <button class="brain-header-btn" onclick="setMode('brain')" title="3D Neural Architecture Visualizer">
+          <span class="brain-pulse-dot" id="brainDot"></span>
+          <span>Neural Graph</span>
+        </button>
+
+        <div class="offline-badge" title="Running 100% locally on this device">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span>100% Offline</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MOBILE QUICK MODE BAR -->
+    <nav class="quick-mode-bar" id="quickModeBar">
+      <button class="quick-mode-chip active" data-mode="chat" onclick="setMode('chat')">💬 Chat</button>
+      <button class="quick-mode-chip" data-mode="translate" onclick="setMode('translate')">🌐 Translate</button>
+      <button class="quick-mode-chip" data-mode="summarize" onclick="setMode('summarize')">📝 Summarize</button>
+      <button class="quick-mode-chip" data-mode="rag" onclick="setMode('rag')">📄 Ask Docs</button>
+      <button class="quick-mode-chip" data-mode="survival" onclick="setMode('survival')">🚨 Survival</button>
+      <button class="quick-mode-chip" data-mode="brain" onclick="setMode('brain')">🧠 Brain</button>
+    </nav>
+
+    <!-- CHAT STREAM -->
+    <div class="chat-stream" id="chatStream">
+      <div class="stream-inner" id="streamInner">
+        <!-- WELCOME SCREEN -->
+        <div class="welcome-container" id="welcomeContainer">
+          <svg class="claude-burst" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L14.2 9.2L21.4 7L16.2 12.8L21.4 18.6L14.2 16.4L12 23.6L9.8 16.4L2.6 18.6L7.8 12.8L2.6 7L9.8 9.2L12 2Z"/>
+          </svg>
+          <h1 class="welcome-title">Good to see you, Chandu.</h1>
+          <p class="welcome-sub" id="modeDescription">What would you like to explore or analyze offline today?</p>
+
+          <div class="starter-grid" id="starterGrid">
+            <!-- Dynamically populated -->
+          </div>
+
+          <!-- BRAIN NEURAL ARCHITECTURE DASHBOARD -->
+          <div class="brain-hub" id="brainHub" style="display:none;">
+            <!-- Brain Top Header Card -->
+            <div class="brain-header-card">
+              <div class="brain-title-area">
+                <div class="brain-pulse-glow"></div>
+                <div>
+                  <div class="brain-title">NEURAL PIPELINE & ARCHITECTURE GRAPH</div>
+                  <div class="brain-subtitle">3D Real-Time Execution Telemetry • 100% Offline Hardware-Accelerated Visualizer</div>
+                </div>
+              </div>
+              <div class="brain-quick-actions">
+                <button class="brain-ctrl-btn" onclick="toggleBrainLite()" id="brainLiteBtn" title="Toggle simplified renderer for weak GPUs">⚡ Lite Mode</button>
+                <button class="brain-ctrl-btn" onclick="replaySamplePrompt()" title="Run a simulated neural trace">▶ Replay Trace</button>
+              </div>
+            </div>
+
+            <!-- Live Stats Bar -->
+            <div class="brain-stats-bar">
+              <div class="brain-stat-card">
+                <span class="brain-stat-label">Active Stage</span>
+                <span class="brain-stat-val" id="brainStage">Idle</span>
+              </div>
+              <div class="brain-stat-card">
+                <span class="brain-stat-label">Model Target</span>
+                <span class="brain-stat-val" id="brainModel">–</span>
+              </div>
+              <div class="brain-stat-card">
+                <span class="brain-stat-label">Tokens</span>
+                <span class="brain-stat-val" id="brainTokens">0</span>
+              </div>
+              <div class="brain-stat-card">
+                <span class="brain-stat-label">Inference Speed</span>
+                <span class="brain-stat-val highlight" id="brainSpeed">–</span>
+              </div>
+              <div class="brain-stat-card">
+                <span class="brain-stat-label">Latency / Time</span>
+                <span class="brain-stat-val" id="brainTime">0.0 s</span>
+              </div>
+            </div>
+
+            <!-- Interactive 3D Canvas Area & Telemetry Inspector Split -->
+            <div class="brain-stage-layout">
+              <div class="brain-canvas-wrapper">
+                <canvas id="brainCv" class="brain-canvas"></canvas>
+                <div class="brain-canvas-hint">
+                  <span>🖱️ Drag to rotate 3D view</span>
+                  <span>•</span>
+                  <span>🎯 Click any node to inspect telemetry</span>
+                </div>
+              </div>
+
+              <!-- Inspector Telemetry Panel -->
+              <div class="brain-inspector-panel">
+                <div class="brain-inspector-head">
+                  <div style="font-weight:600; font-size:13px; color:var(--text-main); display:flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="12" y1="16" x2="12" y2="12"></line>
+                      <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    Node Telemetry Inspector
+                  </div>
+                </div>
+                <div class="brain-inspector-body" id="brainInfo">
+                  <p class="muted">Click any node in the 3D graph above to inspect its execution state, memory, or retrieval hits.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Replay Mode Simulators -->
+            <div class="brain-sim-strip">
+              <span class="brain-sim-label">Simulate Path:</span>
+              <button class="brain-sim-chip" onclick="runBrainSample('chat')">💬 Chat</button>
+              <button class="brain-sim-chip" onclick="runBrainSample('translate')">🌐 Translate</button>
+              <button class="brain-sim-chip" onclick="runBrainSample('summarize')">📝 Summarize</button>
+              <button class="brain-sim-chip" onclick="runBrainSample('rag')">📄 RAG Vector</button>
+              <button class="brain-sim-chip" onclick="runBrainSample('survival')">🚨 Survival Vault</button>
+            </div>
+          </div>
+
+          <!-- SURVIVAL TOOLKIT DASHBOARD -->
+          <div class="survival-hub" id="survivalHub">
+            <!-- Crisis Alert Banner -->
+            <div class="crisis-alert-banner">
+              <div class="crisis-alert-left">
+                <div class="crisis-pulse"></div>
+                <div>
+                  <div class="crisis-alert-title">DISASTER RESPONSE & SURVIVAL COMMAND</div>
+                  <div class="crisis-alert-desc">Zero Internet Needed • Standalone Offline Life-Safety Hub</div>
+                </div>
+              </div>
+              <button class="action-btn-sm" style="background:var(--red);" onclick="openStrobeSOS()">⚡ SOS STROBE</button>
+            </div>
+
+            <!-- Survival Navigation Tabs -->
+            <div class="survival-nav-tabs">
+              <button class="survival-tab-btn active" onclick="switchSurvivalTab('rations', this)">🧮 Water & Rations</button>
+              <button class="survival-tab-btn" onclick="switchSurvivalTab('power', this)">⚡ Solar & Power</button>
+              <button class="survival-tab-btn" onclick="switchSurvivalTab('beacon', this)">📡 SOS & Morse Beacon</button>
+              <button class="survival-tab-btn" onclick="switchSurvivalTab('radio', this)">📻 Radio Frequencies</button>
+              <button class="survival-tab-btn" onclick="switchSurvivalTab('bulletin', this)">📋 Mesh Bulletin</button>
+              <button class="survival-tab-btn" onclick="switchSurvivalTab('vault', this)">📖 Survival Vault</button>
+            </div>
+
+            <!-- Panel 1: Water & Rations Calculator -->
+            <div class="tool-panel active" id="panelRations">
+              <div style="font-weight:600; font-size:14px; color:var(--text-main);">💧 Emergency Water & Food Ration Planner</div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label>Adults</label>
+                  <input type="number" id="ratAdults" value="2" min="1" oninput="calcRations()">
+                </div>
+                <div class="form-field">
+                  <label>Children (&lt;12 yrs)</label>
+                  <input type="number" id="ratChildren" value="1" min="0" oninput="calcRations()">
+                </div>
+                <div class="form-field">
+                  <label>Days to Survive</label>
+                  <input type="number" id="ratDays" value="7" min="1" oninput="calcRations()">
+                </div>
+                <div class="form-field">
+                  <label>Climate / Temperature</label>
+                  <select id="ratClimate" onchange="calcRations()">
+                    <option value="1.0">Moderate (15°C – 25°C)</option>
+                    <option value="1.4">Hot / Tropical (30°C+)</option>
+                    <option value="1.2">Cold / Freezing (&lt;5°C)</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label>Physical Activity</label>
+                  <select id="ratActivity" onchange="calcRations()">
+                    <option value="1.0">Resting / Shelter</option>
+                    <option value="1.3">Active (Walking, Clearing Debris)</option>
+                    <option value="1.6">Heavy Exertion</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Calculation Result Output -->
+              <div class="form-grid" style="margin-top:4px;">
+                <div class="res-card">
+                  <span style="font-size:11px; text-transform:uppercase; color:var(--text-muted);">Total Potable Water Needed</span>
+                  <div class="res-val" id="resTotalWater">63 Liters</div>
+                  <div style="font-size:11.5px; color:var(--text-faint);" id="resWaterBreakdown">Drinking: 44L • Cooking: 10L • Hygiene: 9L</div>
+                </div>
+                <div class="res-card">
+                  <span style="font-size:11px; text-transform:uppercase; color:var(--text-muted);">Total Calories Required</span>
+                  <div class="res-val" id="resTotalCalories">42,000 kcal</div>
+                  <div style="font-size:11.5px; color:var(--text-faint);" id="resCalorieDaily">Daily Group Total: 6,000 kcal/day</div>
+                </div>
+              </div>
+
+              <div style="background:var(--bg-input); padding:10px 12px; border-radius:8px; border:1px solid var(--border); font-size:12px; color:var(--text-muted); line-height:1.5;">
+                <strong style="color:var(--coral);">Consumption Priority Order:</strong><br>
+                1. <strong>First 48h:</strong> Perishable meats, dairy, opened packages in fridge/cooler.<br>
+                2. <strong>Days 3–14:</strong> Canned foods, soups, fruits (saves water), vacuum-sealed snacks.<br>
+                3. <strong>Long-term:</strong> Rice, oats, beans, honey, dry rations (cook with boiled water).
+              </div>
+            </div>
+
+            <!-- Panel 2: Solar & Battery Budgeter -->
+            <div class="tool-panel" id="panelPower">
+              <div style="font-weight:600; font-size:14px; color:var(--text-main);">⚡ Off-Grid Solar & Battery Energy Budgeter</div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label>Solar Panel Size (Watts)</label>
+                  <input type="number" id="pwrSolarWatts" value="100" min="0" oninput="calcPower()">
+                </div>
+                <div class="form-field">
+                  <label>Sunlight Hours / Day</label>
+                  <input type="number" id="pwrSunHours" value="5" min="0" max="14" step="0.5" oninput="calcPower()">
+                </div>
+                <div class="form-field">
+                  <label>Battery Capacity (Ah @ 12V)</label>
+                  <input type="number" id="pwrBatteryAh" value="50" min="5" oninput="calcPower()">
+                </div>
+                <div class="form-field">
+                  <label>Battery Type</label>
+                  <select id="pwrBatType" onchange="calcPower()">
+                    <option value="0.5">Lead-Acid / Car (50% usable)</option>
+                    <option value="0.8">AGM / Deep Cycle (80% usable)</option>
+                    <option value="0.9">LiFePO4 Lithium (90% usable)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="font-size:12px; font-weight:600; color:var(--text-muted); text-transform:uppercase;">Select Essential Loads</div>
+              <div style="display:flex; flex-wrap:wrap; gap:12px; font-size:12.5px;">
+                <label style="cursor:pointer;"><input type="checkbox" id="devLaptop" checked onchange="calcPower()"> Laptop (45W × 3h)</label>
+                <label style="cursor:pointer;"><input type="checkbox" id="devPhone" checked onchange="calcPower()"> 2 Smartphones (15W × 2h)</label>
+                <label style="cursor:pointer;"><input type="checkbox" id="devLED" checked onchange="calcPower()"> LED Lighting (10W × 5h)</label>
+                <label style="cursor:pointer;"><input type="checkbox" id="devRadio" checked onchange="calcPower()"> Emergency Radio (5W × 6h)</label>
+              </div>
+
+              <div class="form-grid" style="margin-top:4px;">
+                <div class="res-card">
+                  <span style="font-size:11px; text-transform:uppercase; color:var(--text-muted);">Daily Energy Balance</span>
+                  <div class="res-val" id="resPowerBalance">+175 Wh / day</div>
+                  <div style="font-size:11.5px; color:var(--text-faint);" id="resPowerSub">Generation: 425 Wh • Load: 250 Wh</div>
+                </div>
+                <div class="res-card">
+                  <span style="font-size:11px; text-transform:uppercase; color:var(--text-muted);">Battery Autonomy (Zero Sun)</span>
+                  <div class="res-val" id="resBatteryHours">28.8 Hours</div>
+                  <div style="font-size:11.5px; color:var(--text-faint);" id="resBatteryWh">300 Wh usable reserve</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: SOS & Morse Beacon -->
+            <div class="tool-panel" id="panelBeacon">
+              <div style="font-weight:600; font-size:14px; color:var(--text-main);">📡 Optical & Audio Emergency Beacon</div>
+              <p style="font-size:12px; color:var(--text-muted);">
+                Generates loud international audio Morse code distress tones via your speakers and high-visibility flashing screen signals for aircraft, search teams, or neighbors.
+              </p>
+              <div class="form-grid">
+                <div class="form-field" style="grid-column: 1 / -1;">
+                  <label>Distress Message (Default: SOS)</label>
+                  <input type="text" id="beaconText" value="SOS" style="text-transform:uppercase; letter-spacing:2px; font-weight:bold;">
+                </div>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <button class="action-btn-sm" onclick="startAudioBeacon()">🔊 Start Audio Morse</button>
+                <button class="action-btn-sm" style="background:var(--red);" onclick="openStrobeSOS()">⚡ Fullscreen Optical Beacon</button>
+                <button class="action-btn-sm sec" onclick="stopBeacon()">⏹ Stop Signal</button>
+                <span id="beaconStatus" style="font-size:12px; color:var(--text-faint);">Idle</span>
+              </div>
+              <div style="background:var(--bg-input); padding:10px 12px; border-radius:8px; border:1px solid var(--border); font-size:12px; font-family:var(--font-mono); color:var(--coral);">
+                Morse Code: <span id="morseCodeDisplay">... --- ...</span>
+              </div>
+            </div>
+
+            <!-- Panel 4: Emergency Radio Frequencies -->
+            <div class="tool-panel" id="panelRadio">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div style="font-weight:600; font-size:14px; color:var(--text-main);">📻 Emergency & Disaster Radio Directory</div>
+                <input type="text" id="radioFilter" placeholder="Search frequency..." oninput="filterRadio()" style="padding:6px 10px; font-size:12px; background:var(--bg-input); border:1px solid var(--border); border-radius:6px; color:var(--text-main); outline:none;">
+              </div>
+              <div class="radio-table-wrapper">
+                <table class="radio-tbl">
+                  <thead>
+                    <tr>
+                      <th>Band / Service</th>
+                      <th>Frequency / Channel</th>
+                      <th>Use Case</th>
+                    </tr>
+                  </thead>
+                  <tbody id="radioTbody">
+                    <tr><td>VHF Marine</td><td><strong>156.800 MHz (Ch 16)</strong></td><td>International Maritime Distress & Calling</td></tr>
+                    <tr><td>Aviation Guard</td><td><strong>121.500 MHz AM</strong></td><td>Civilian Emergency Aviation Guard Channel</td></tr>
+                    <tr><td>Amateur (HAM) 2m</td><td><strong>146.520 MHz FM</strong></td><td>National Simplex Calling (145.500 MHz Intl)</td></tr>
+                    <tr><td>Amateur (HAM) 70cm</td><td><strong>446.000 MHz FM</strong></td><td>UHF Simplex Emergency Calling</td></tr>
+                    <tr><td>CB Radio</td><td><strong>27.065 MHz (Ch 9)</strong></td><td>Emergency Assistance & Disaster Calling</td></tr>
+                    <tr><td>CB Radio</td><td><strong>27.185 MHz (Ch 19)</strong></td><td>Highway / Trucker Information & Traffic</td></tr>
+                    <tr><td>FRS / GMRS</td><td><strong>462.5625 MHz (Ch 1)</strong></td><td>Standard Walkie-Talkie Calling</td></tr>
+                    <tr><td>NOAA Weather</td><td><strong>162.400 - 162.550 MHz</strong></td><td>Continuous Hazardous Weather Broadcasts</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel 5: Off-grid Community Bulletin Board -->
+            <div class="tool-panel" id="panelBulletin">
+              <div style="font-weight:600; font-size:14px; color:var(--text-main);">📋 Off-Grid Community Bulletin Board (Mesh LAN)</div>
+              <div style="font-size:12px; color:var(--text-muted); background:var(--bg-input); padding:8px 12px; border-radius:8px; border:1px solid var(--border);">
+                Anyone connected to this laptop's Wi-Fi hotspot can post and read emergency notices directly without internet.
+              </div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label>Your Name / Alias</label>
+                  <input type="text" id="bName" placeholder="e.g. Chandu / House #4">
+                </div>
+                <div class="form-field">
+                  <label>Category</label>
+                  <select id="bCategory">
+                    <option value="SOS">🚨 Urgent SOS / Help</option>
+                    <option value="Medical">💊 Medical Need / Doctor</option>
+                    <option value="Resource">💧 Food / Water / Tools</option>
+                    <option value="Shelter">🏠 Shelter / Safe Location</option>
+                    <option value="Info">ℹ General Information</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label>Location / Area</label>
+                  <input type="text" id="bLocation" placeholder="e.g. 2nd Floor, Sector 4">
+                </div>
+                <div class="form-field">
+                  <label>Contact / Signal Details</label>
+                  <input type="text" id="bContact" placeholder="e.g. Walkie Ch 1 or Phone #">
+                </div>
+              </div>
+              <div class="form-field">
+                <label>Emergency Message</label>
+                <textarea id="bMessage" rows="2" placeholder="Describe current situation, injuries, or available resources..."></textarea>
+              </div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button class="action-btn-sm" onclick="postBulletin()">Post Bulletin Note</button>
+              </div>
+
+              <!-- Bulletin Feed -->
+              <div style="font-weight:600; font-size:12px; color:var(--text-faint); text-transform:uppercase; margin-top:8px;">Recent Community Posts</div>
+              <div id="bulletinFeed" style="display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto;">
+                <div style="font-size:12.5px; color:var(--text-faint);">Loading bulletin posts...</div>
+              </div>
+            </div>
+
+            <!-- Panel 6: Survival Knowledge Vault -->
+            <div class="tool-panel" id="panelVault">
+              <div style="font-weight:600; font-size:14px; color:var(--text-main);">📖 Preloaded Offline Survival Handbook</div>
+              <p style="font-size:12px; color:var(--text-muted);">
+                Instant access to field protocols for bleeding, water disinfection, plant edibility, and battery extraction.
+              </p>
+              <div id="survivalVaultAccordion">
+                <div style="font-size:12.5px; color:var(--text-faint);">Loading survival database...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLAUDE FLOATING COMPOSER DOCK -->
+    <div class="composer-dock">
+      <div class="composer-box">
+        <!-- Language selector (only shows in translate mode) -->
+        <div class="lang-toggle-bar" id="langBar">
+          <span>Target language:</span>
+          <button class="lang-chip active" id="btnTamil" onclick="setLang('Tamil')">Tamil (தமிழ்)</button>
+          <button class="lang-chip" id="btnEnglish" onclick="setLang('English')">English</button>
+        </div>
+
+        <div class="composer-input-row">
+          <textarea class="composer-textarea" id="promptInput" rows="1" placeholder="Reply to Chandu AI..." oninput="autoGrow(this)"></textarea>
+          <button class="send-round-btn" id="sendBtn" onclick="handleSend()" title="Send Message">
+            <svg id="sendIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="19" x2="12" y2="5"></line>
+              <polyline points="5 12 12 5 19 12"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="composer-footer">
+        Chandu AI Lab · USB Portable · 100% Offline Intelligence on this device.
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ==================================================================
+     JAVASCRIPT LOGIC & BRAIN ENGINE
+     ================================================================== -->
+<script src="/static/brain.js"></script>
+<script>
+const S = {
+  mode: "chat",
+  model: "gemma3:4b",
+  models: ["gemma3:4b", "llama3:latest", "mistral:latest"],
+  lang: "Tamil",
+  history: [],
+  busy: false,
+  ctl: null,
+};
+
+function toggleSidebar(forceState) {
+  const sidebar = document.getElementById("sidebar");
+  const overlay = document.getElementById("sidebarOverlay");
+  const willOpen = (typeof forceState === "boolean") ? forceState : !sidebar.classList.contains("open");
+  sidebar.classList.toggle("open", willOpen);
+  overlay.classList.toggle("open", willOpen);
+}
+
+function autoGrow(element) {
+  element.style.height = "auto";
+  const newHeight = Math.min(element.scrollHeight, 160);
+  element.style.height = newHeight + "px";
+}
+
+document.getElementById("promptInput").addEventListener("keydown", function(e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    // Only send on Enter on devices with full keyboards (not virtual keyboards where Enter = newline)
+    if (window.innerWidth > 768) {
+      e.preventDefault();
+      handleSend();
+    }
+  }
+});
+
+function cycleModel() {
+  if (!S.models || !S.models.length) return;
+  const idx = S.models.indexOf(S.model);
+  const next = S.models[(idx + 1) % S.models.length];
+  S.model = next;
+  document.getElementById("currentModelName").textContent = next;
+}
+
+function setLang(lang) {
+  S.lang = lang;
+  document.getElementById("btnTamil").classList.toggle("active", lang === "Tamil");
+  document.getElementById("btnEnglish").classList.toggle("active", lang === "English");
+}
+
+const MODES = {
+  chat: {
+    desc: "Natural conversation, offline reasoning and code assistance.",
+    starters: [
+      "Explain quantum computing in simple everyday analogies.",
+      "Help me write a Python script to parse and clean CSV data.",
+      "What are the key differences between SQL and NoSQL databases?"
+    ]
+  },
+  translate: {
+    desc: "Preserves original tone, formality and idioms between English and Tamil.",
+    starters: [
+      "Good morning! I am very excited to present our project today.",
+      "நாளை காலை பத்து மணிக்கு கல்லூரியில் முக்கியமான கருத்தரங்கம் உள்ளது.",
+      "Artificial intelligence running locally on a USB pendrive without internet."
+    ]
+  },
+  summarize: {
+    desc: "Distills lengthy text or research articles into executive points faithfully.",
+    starters: [
+      "Paste any technical document or article here to extract a bullet-point summary.",
+      "Summarize the key trade-offs of offline edge computing."
+    ]
+  },
+  rag: {
+    desc: "Query your local documents with verifiable bracketed citations [1].",
+    starters: [
+      "What are the main findings mentioned in the uploaded file?",
+      "Who is Chandrajit Kamalakkannan?",
+      "Summarize the key data points from the document."
+    ]
+  },
+  survival: {
+    desc: "100% Offline Emergency & Disaster Hub: Triage, Rations, Solar, SOS Beacon & Radio Directory.",
+    starters: [
+      "Severe arterial bleeding on leg: How to apply an improvised tourniquet right now?",
+      "Give me exact drops of household bleach and boiling time to purify flood water.",
+      "How do I wire a 12V automotive battery to safely charge phones and USB lights?",
+      "Step-by-step CPR and choking rescue guide for adult and child."
+    ]
+  },
+  brain: {
+    desc: "100% Offline 3D Neural Architecture: Real-time execution telemetry, hardware-aware task routing, and model introspection.",
+    starters: [
+      "Click any glowing node (LLM, Retriever, Embedder, Vault, Router) to inspect its telemetry.",
+      "Use the simulation buttons below to trace data packets across the neural graph."
+    ]
+  }
+};
+
+function setMode(mode) {
+  S.mode = mode;
+  // Update sidebar items
+  document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  // Update quick mode bar items
+  document.querySelectorAll(".quick-mode-chip").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+
+  document.getElementById("langBar").style.display = (mode === "translate") ? "flex" : "none";
+  document.getElementById("modeDescription").textContent = MODES[mode]?.desc || "";
+  
+  const hub = document.getElementById("survivalHub");
+  if (hub) hub.style.display = (mode === "survival") ? "flex" : "none";
+
+  const brainHub = document.getElementById("brainHub");
+  if (brainHub) {
+    brainHub.style.display = (mode === "brain") ? "flex" : "none";
+    if (mode === "brain") {
+      setTimeout(() => {
+        window.dispatchEvent(new Event('resize'));
+        if (window.Brain) window.Brain.select(null);
+      }, 50);
+    }
+  }
+
+  if (window.Brain && mode !== "brain") {
+    window.Brain.setMode(mode);
+  }
+
+  const grid = document.getElementById("starterGrid");
+  grid.innerHTML = "";
+  (MODES[mode].starters || []).forEach(text => {
+    const card = document.createElement("div");
+    card.className = "starter-card";
+    card.textContent = `"${text}"`;
+    card.onclick = () => sendStarter(text);
+    grid.appendChild(card);
+  });
+
+  if (mode === "survival") {
+    calcRations();
+    calcPower();
+    loadBulletin();
+    loadSurvivalVault();
+  }
+
+  // Auto-close sidebar on mobile
+  if (window.innerWidth <= 768) {
+    toggleSidebar(false);
+  }
+}
+
+function newChat() {
+  S.history = [];
+  const inner = document.getElementById("streamInner");
+  inner.querySelectorAll(".msg-row").forEach(el => el.remove());
+  const welcome = document.getElementById("welcomeContainer");
+  if (welcome) welcome.style.display = "flex";
+  setMode(S.mode);
+  if (window.innerWidth <= 768) {
+    toggleSidebar(false);
+  }
+}
+
+function sendStarter(txt) {
+  document.getElementById("promptInput").value = txt;
+  handleSend();
+}
+
+function appendUserMsg(text) {
+  const welcome = document.getElementById("welcomeContainer");
+  if (welcome) welcome.style.display = "none";
+
+  const row = document.createElement("div");
+  row.className = "msg-row user";
+  row.innerHTML = `<div class="msg-bubble-user">${escapeHtml(text)}</div>`;
+  document.getElementById("streamInner").appendChild(row);
+  scrollToBottom();
+}
+
+function appendAssistantMsg() {
+  const row = document.createElement("div");
+  row.className = "msg-row assistant";
+  row.innerHTML = `
+    <div class="avatar-col">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2L14.2 9.2L21.4 7L16.2 12.8L21.4 18.6L14.2 16.4L12 23.6L9.8 16.4L2.6 18.6L7.8 12.8L2.6 7L9.8 9.2L12 2Z"/>
+      </svg>
+    </div>
+    <div style="flex:1;">
+      <div class="msg-body-assistant"><span class="cursor"></span></div>
+      <div class="citations-wrapper"></div>
+    </div>
+  `;
+  document.getElementById("streamInner").appendChild(row);
+  scrollToBottom();
+  return {
+    body: row.querySelector(".msg-body-assistant"),
+    citations: row.querySelector(".citations-wrapper")
+  };
+}
+
+function scrollToBottom() {
+  const el = document.getElementById("chatStream");
+  el.scrollTop = el.scrollHeight;
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/* STREAMING INFERENCE */
+async function handleSend() {
+  if (S.busy) {
+    S.ctl?.abort();
+    return;
+  }
+
+  const input = document.getElementById("promptInput");
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = "";
+  input.style.height = "auto";
+  appendUserMsg(text);
+
+  const assistantEls = appendAssistantMsg();
+  const assistantBubble = assistantEls.body;
+  const citationsContainer = assistantEls.citations;
+
+  const sendBtn = document.getElementById("sendBtn");
+  sendBtn.classList.add("stop");
+  sendBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>`;
+  
+  S.busy = true;
+  S.ctl = new AbortController();
+
+  let fullResponse = "";
+  let receivedSources = false;
+
+  try {
+    const isRag = (S.mode === "rag");
+    const endpoint = isRag ? "/ask-docs" : "/api/chat";
+    const payload = isRag ? {
+      message: text,
+      history: S.history.slice(-10),
+      model: S.model
+    } : {
+      model: S.model,
+      task: S.mode,
+      messages: [
+        ...S.history.slice(-10),
+        { role: "user", content: text }
+      ],
+      stream: true
+    };
+
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: S.ctl.signal
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    if (isRag) {
+      const srcHeader = res.headers.get("X-Sources");
+      if (srcHeader) {
+        try {
+          const sources = JSON.parse(srcHeader);
+          if (sources && sources.length) {
+            citationsContainer.innerHTML = sources.map((s, i) => `
+              <span class="citation-pill" title="Score: ${s.score}">
+                📄 [${i+1}] ${escapeHtml(s.file)} (p.${s.page})
+              </span>
+            `).join("");
+          }
+        } catch {}
+      }
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const textChunk = decoder.decode(value, { stream: true });
+
+      if (isRag) {
+        fullResponse += textChunk;
+        assistantBubble.innerHTML = escapeHtml(fullResponse) + '<span class="cursor"></span>';
+        scrollToBottom();
+      } else {
+        buffer += textChunk;
+        const lines = buffer.split("\n");
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          try {
+            const parsed = JSON.parse(line);
+            const chunk = parsed.message?.content || "";
+            fullResponse += chunk;
+            assistantBubble.innerHTML = escapeHtml(fullResponse) + '<span class="cursor"></span>';
+
+            if (!receivedSources && parsed.sources && parsed.sources.length) {
+              receivedSources = true;
+              citationsContainer.innerHTML = parsed.sources.map((s, i) => `
+                <span class="citation-pill" title="Score: ${s.score}">
+                  📄 [${i+1}] ${escapeHtml(s.file)} (p.${s.page})
+                </span>
+              `).join("");
+            }
+
+            scrollToBottom();
+          } catch {}
+        }
+      }
+    }
+
+    assistantBubble.innerHTML = escapeHtml(fullResponse);
+    S.history.push({ role: "user", content: text }, { role: "assistant", content: fullResponse });
+
+  } catch (err) {
+    if (err.name === "AbortError") {
+      assistantBubble.innerHTML = escapeHtml(fullResponse) + " <span style='color:var(--text-faint);'>[Stopped]</span>";
+    } else {
+      assistantBubble.innerHTML = `<span style="color:var(--red);">[Engine Error] Could not connect to local model backend. (${err.message})</span>`;
+    }
+  } finally {
+    S.busy = false;
+    sendBtn.classList.remove("stop");
+    sendBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>`;
+    input.focus();
+  }
+}
+
+/* DOCUMENT UPLOADER & KNOWLEDGE BASE LIST */
+async function loadDocsList() {
+  try {
+    const res = await fetch("/docs-list");
+    if (!res.ok) return;
+    const data = await res.json();
+    const listEl = document.getElementById("sidebarDocsList");
+    const countEl = document.getElementById("docCount");
+    const files = data.files || [];
+    countEl.textContent = `${files.length} doc${files.length === 1 ? '' : 's'}`;
+
+    if (!files.length) {
+      listEl.innerHTML = '<span style="font-size:11px; color:var(--text-faint);">No files indexed yet</span>';
+      return;
+    }
+
+    listEl.innerHTML = files.map(f => `
+      <div class="doc-item-pill">
+        <span title="${escapeHtml(f)}">📄 ${escapeHtml(f)}</span>
+        <button class="doc-item-del" onclick="deleteDoc('${encodeURIComponent(f)}')" title="Remove document">✕</button>
+      </div>
+    `).join("");
+  } catch {}
+}
+
+async function handleFileUpload(input) {
+  if (!input.files.length) return;
+  const file = input.files[0];
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const drop = document.getElementById("dropArea");
+  drop.textContent = "Uploading & Indexing...";
+  try {
+    const res = await fetch("/upload", { method: "POST", body: formData });
+    if (res.ok) {
+      drop.textContent = `✓ ${file.name} indexed`;
+      setTimeout(() => { drop.textContent = "+ Drop or upload document"; }, 3000);
+      loadDocsList();
+    }
+  } catch {
+    drop.textContent = "Upload failed";
+    setTimeout(() => { drop.textContent = "+ Drop or upload document"; }, 3000);
+  }
+}
+
+async function deleteDoc(encodedFilename) {
+  const filename = decodeURIComponent(encodedFilename);
+  if (!confirm(`Remove "${filename}" from offline knowledge base?`)) return;
+  try {
+    const res = await fetch(`/docs/${encodeURIComponent(filename)}`, { method: "DELETE" });
+    if (res.ok) {
+      loadDocsList();
+    }
+  } catch {}
+}
+
+// Initial probe for available models & hardware
+fetch("/hardware").then(r => r.json()).then(d => {
+  if (d.installed_models && d.installed_models.length) {
+    S.models = d.installed_models;
+    S.model = d.preferred_model || d.installed_models[0];
+    document.getElementById("currentModelName").textContent = S.model;
+  }
+}).catch(() => {});
+
+// Initialize on page load
+loadDocsList();
+setMode("chat");
+
+// Mount 3D Brain Neural Pipeline Visualizer
+if (window.Brain) {
+  Brain.mount({
+    canvas: "#brainCv",
+    info: "#brainInfo",
+    dot: "#brainDot",
+    stats: {
+      stage: "#brainStage",
+      model: "#brainModel",
+      tokens: "#brainTokens",
+      speed: "#brainSpeed",
+      time: "#brainTime"
+    }
+  });
+}
+
+function toggleBrainLite() {
+  if (!window.Brain) return;
+  const isLite = !Brain.isLite();
+  Brain.setLite(isLite);
+  const btn = document.getElementById("brainLiteBtn");
+  if (btn) btn.textContent = isLite ? "⚡ Normal Mode" : "⚡ Lite Mode";
+}
+
+function runBrainSample(mode) {
+  if (!window.Brain) return;
+  Brain.setMode(mode);
+  const events = Brain.sample(mode);
+  Brain.replay(events, 1.25);
+}
+
+function replaySamplePrompt() {
+  if (!window.Brain) return;
+  const targetMode = (S.mode === "brain") ? "chat" : S.mode;
+  runBrainSample(targetMode);
+}
+
+// ==================================================================
+// SURVIVAL HUB & CRISIS TOOLKIT LOGIC
+// ==================================================================
+function switchSurvivalTab(tabName, btn) {
+  document.querySelectorAll(".survival-tab-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  
+  document.querySelectorAll(".tool-panel").forEach(p => p.classList.remove("active"));
+  const target = document.getElementById("panel" + tabName.charAt(0).toUpperCase() + tabName.slice(1));
+  if (target) target.classList.add("active");
+  
+  if (tabName === "bulletin") loadBulletin();
+  if (tabName === "vault") loadSurvivalVault();
+}
+
+// 1. Water & Food Ration Calculator
+function calcRations() {
+  const aEl = document.getElementById("ratAdults");
+  if (!aEl) return;
+  const adults = Math.max(1, parseInt(aEl.value) || 1);
+  const children = Math.max(0, parseInt(document.getElementById("ratChildren").value) || 0);
+  const days = Math.max(1, parseInt(document.getElementById("ratDays").value) || 1);
+  const climate = parseFloat(document.getElementById("ratClimate").value) || 1.0;
+  const activity = parseFloat(document.getElementById("ratActivity").value) || 1.0;
+
+  const drinkingPerDay = (adults * 3.0 + children * 1.5) * climate * activity;
+  const cookingPerDay = (adults + children) * 1.5;
+  const hygienePerDay = (adults + children) * 1.5;
+  const totalWaterPerDay = drinkingPerDay + cookingPerDay + hygienePerDay;
+  const grandWater = Math.round(totalWaterPerDay * days);
+
+  const dailyCalories = Math.round((adults * 2200 + children * 1600) * activity);
+  const grandCalories = dailyCalories * days;
+
+  document.getElementById("resTotalWater").textContent = `${grandWater} Liters`;
+  document.getElementById("resWaterBreakdown").textContent = 
+    `Drinking: ${Math.round(drinkingPerDay * days)}L • Cooking: ${Math.round(cookingPerDay * days)}L • Hygiene: ${Math.round(hygienePerDay * days)}L`;
+
+  document.getElementById("resTotalCalories").textContent = `${grandCalories.toLocaleString()} kcal`;
+  document.getElementById("resCalorieDaily").textContent = `Daily Group Total: ${dailyCalories.toLocaleString()} kcal/day`;
+}
+
+// 2. Solar & Battery Budgeter
+function calcPower() {
+  const wEl = document.getElementById("pwrSolarWatts");
+  if (!wEl) return;
+  const watts = Math.max(0, parseFloat(wEl.value) || 0);
+  const sunHours = Math.max(0, parseFloat(document.getElementById("pwrSunHours").value) || 0);
+  const batteryAh = Math.max(0, parseFloat(document.getElementById("pwrBatteryAh").value) || 0);
+  const batEff = parseFloat(document.getElementById("pwrBatType").value) || 0.5;
+
+  const dailyGenWh = Math.round(watts * sunHours * 0.85);
+
+  let dailyLoadWh = 0;
+  if (document.getElementById("devLaptop")?.checked) dailyLoadWh += (45 * 3);
+  if (document.getElementById("devPhone")?.checked) dailyLoadWh += (15 * 2);
+  if (document.getElementById("devLED")?.checked) dailyLoadWh += (10 * 5);
+  if (document.getElementById("devRadio")?.checked) dailyLoadWh += (5 * 6);
+
+  const balance = dailyGenWh - dailyLoadWh;
+  const usableBatWh = Math.round(batteryAh * 12 * batEff);
+  const autonomyHours = dailyLoadWh > 0 ? (usableBatWh / (dailyLoadWh / 24)).toFixed(1) : "999+";
+
+  const balEl = document.getElementById("resPowerBalance");
+  if (balEl) {
+    if (balance >= 0) {
+      balEl.textContent = `+${balance} Wh / day (Surplus)`;
+      balEl.style.color = "var(--green)";
+    } else {
+      balEl.textContent = `${balance} Wh / day (Deficit)`;
+      balEl.style.color = "var(--red)";
+    }
+  }
+
+  document.getElementById("resPowerSub").textContent = 
+    `Generation: ${dailyGenWh} Wh • Total Load: ${dailyLoadWh} Wh`;
+  document.getElementById("resBatteryHours").textContent = `${autonomyHours} Hours`;
+  document.getElementById("resBatteryWh").textContent = `${usableBatWh} Wh usable reserve capacity`;
+}
+
+// 3. Morse Code & Optical/Audio Beacon
+const MORSE_MAP = {
+  A:".-", B:"-...", C:"-.-.", D:"-..", E:".", F:"..-.", G:"--.", H:"....", I:"..",
+  J:".---", K:"-.-", L:".-..", M:"--", N:"-.", O:"---", P:".--.", Q:"--.-", R:".-.",
+  S:"...", T:"-", U:"..-", V:"...-", W:".--", X:"-..-", Y:"-.--", Z:"--..",
+  "1":".----", "2":"..---", "3":"...--", "4":"....-", "5":".....",
+  "6":"-....", "7":"--...", "8":"---..", "9":"----.", "0":"-----", " ":" "
+};
+
+let beaconRunning = false;
+let audioCtx = null;
+
+function textToMorse(text) {
+  return text.toUpperCase().split("").map(c => MORSE_MAP[c] || "").join(" ");
+}
+
+function updateMorseDisplay() {
+  const el = document.getElementById("beaconText");
+  if (!el) return;
+  const txt = el.value.trim() || "SOS";
+  const m = textToMorse(txt);
+  const disp = document.getElementById("morseCodeDisplay");
+  if (disp) disp.textContent = m;
+  const stText = document.getElementById("strobeMorseText");
+  if (stText) stText.textContent = `${txt.toUpperCase()} (${m})`;
+}
+
+document.getElementById("beaconText")?.addEventListener("input", updateMorseDisplay);
+
+async function playMorseTone(dur) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") await audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 750;
+    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    return new Promise(res => {
+      setTimeout(() => {
+        try { osc.stop(); } catch(e){}
+        res();
+      }, dur);
+    });
+  } catch(e) {
+    return new Promise(res => setTimeout(res, dur));
+  }
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function startAudioBeacon() {
+  if (beaconRunning) return;
+  beaconRunning = true;
+  const statusEl = document.getElementById("beaconStatus");
+  if (statusEl) statusEl.textContent = "🔊 Transmitting Audio Beacon...";
+  const unit = 140;
+  const text = document.getElementById("beaconText")?.value.trim() || "SOS";
+  const morse = textToMorse(text);
+
+  while (beaconRunning) {
+    for (const char of morse) {
+      if (!beaconRunning) break;
+      if (char === ".") {
+        await playMorseTone(unit);
+        await sleep(unit);
+      } else if (char === "-") {
+        await playMorseTone(unit * 3);
+        await sleep(unit);
+      } else if (char === " ") {
+        await sleep(unit * 2);
+      }
+    }
+    await sleep(unit * 7);
+  }
+  if (statusEl) statusEl.textContent = "Idle";
+}
+
+let strobeRunning = false;
+async function openStrobeSOS() {
+  const overlay = document.getElementById("beaconStrobeOverlay");
+  if (!overlay) return;
+  overlay.classList.add("active");
+  strobeRunning = true;
+  updateMorseDisplay();
+  
+  const unit = 180;
+  const text = document.getElementById("beaconText")?.value.trim() || "SOS";
+  const morse = textToMorse(text);
+
+  while (strobeRunning) {
+    for (const char of morse) {
+      if (!strobeRunning) break;
+      if (char === "." || char === "-") {
+        overlay.style.backgroundColor = "#ffffff";
+        await sleep(char === "." ? unit : unit * 3);
+        overlay.style.backgroundColor = "#000000";
+        await sleep(unit);
+      } else if (char === " ") {
+        await sleep(unit * 2);
+      }
+    }
+    await sleep(unit * 6);
+  }
+}
+
+function closeStrobeSOS() {
+  strobeRunning = false;
+  const overlay = document.getElementById("beaconStrobeOverlay");
+  if (overlay) {
+    overlay.classList.remove("active");
+    overlay.style.backgroundColor = "#000000";
+  }
+}
+
+function stopBeacon() {
+  beaconRunning = false;
+  strobeRunning = false;
+  const statusEl = document.getElementById("beaconStatus");
+  if (statusEl) statusEl.textContent = "Stopped";
+  closeStrobeSOS();
+}
+
+// 4. Radio Filter
+function filterRadio() {
+  const q = document.getElementById("radioFilter").value.toLowerCase();
+  const rows = document.querySelectorAll("#radioTbody tr");
+  rows.forEach(r => {
+    const txt = r.textContent.toLowerCase();
+    r.style.display = txt.includes(q) ? "" : "none";
+  });
+}
+
+// 5. Mesh Bulletin Board
+async function loadBulletin() {
+  const feed = document.getElementById("bulletinFeed");
+  if (!feed) return;
+  try {
+    const res = await fetch("/api/bulletin");
+    const data = await res.json();
+    if (!data.posts || data.posts.length === 0) {
+      feed.innerHTML = '<div style="font-size:12.5px; color:var(--text-faint);">No emergency notes posted yet. Post one above to share with nearby devices on LAN.</div>';
+      return;
+    }
+    feed.innerHTML = data.posts.map(p => {
+      const isSOS = p.category === "SOS";
+      return `
+        <div class="bulletin-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="${isSOS ? 'badge-sos' : 'badge-info'}">${escapeHtml(p.category)}</span>
+              <strong style="color:var(--text-main); font-size:13px;">${escapeHtml(p.name)}</strong>
+              ${p.location ? `<span style="font-size:11.5px; color:var(--text-faint);">📍 ${escapeHtml(p.location)}</span>` : ''}
+            </div>
+            <span style="font-size:11px; color:var(--text-faint);">${escapeHtml(p.time)}</span>
+          </div>
+          <div style="font-size:13px; color:var(--text-main); line-height:1.4;">${escapeHtml(p.message)}</div>
+          ${p.contact ? `<div style="font-size:11.5px; color:var(--coral);">📞 Contact: ${escapeHtml(p.contact)}</div>` : ''}
+        </div>
+      `;
+    }).join("");
+  } catch (err) {
+    feed.innerHTML = `<div style="font-size:12px; color:var(--red);">Failed to load bulletin: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+async function postBulletin() {
+  const name = document.getElementById("bName").value.trim() || "Anonymous";
+  const category = document.getElementById("bCategory").value;
+  const location = document.getElementById("bLocation").value.trim();
+  const contact = document.getElementById("bContact").value.trim();
+  const message = document.getElementById("bMessage").value.trim();
+
+  if (!message) {
+    alert("Please write a message before posting.");
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/bulletin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, category, location, contact, message })
+    });
+    if (res.ok) {
+      document.getElementById("bMessage").value = "";
+      loadBulletin();
+    }
+  } catch (err) {
+    alert("Could not post bulletin: " + err.message);
+  }
+}
+
+// 6. Survival Vault Handbook
+async function loadSurvivalVault() {
+  const container = document.getElementById("survivalVaultAccordion");
+  if (!container) return;
+  try {
+    const res = await fetch("/api/survival/knowledge");
+    const data = await res.json();
+    if (!data.sections || data.sections.length === 0) {
+      container.innerHTML = '<div style="font-size:12.5px; color:var(--text-faint);">No offline manual found in data/survival_vault/</div>';
+      return;
+    }
+    container.innerHTML = data.sections.map(sec => `
+      <div style="margin-bottom:12px;">
+        <div style="font-weight:600; font-size:13px; color:var(--coral); margin-bottom:6px;">
+          ${sec.icon || '📌'} ${escapeHtml(sec.title)}
+        </div>
+        ${sec.items.map((item, idx) => `
+          <div class="vault-accordion-item">
+            <div class="vault-accordion-head" onclick="toggleVaultItem(this)">
+              <span>${item.urgent ? '🚨 ' : ''}${escapeHtml(item.name)}</span>
+              <span style="font-size:11px; color:var(--text-faint);">▼</span>
+            </div>
+            <div class="vault-accordion-body">
+              <ol style="margin-left:18px; display:flex; flex-direction:column; gap:6px;">
+                ${item.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+              </ol>
+              ${item.warnings ? `<div style="margin-top:8px; padding:6px 10px; background:rgba(239,68,68,0.15); border-left:3px solid var(--red); border-radius:4px; color:#fca5a5; font-size:12px;"><strong>WARNING:</strong> ${escapeHtml(item.warnings)}</div>` : ''}
+              <div style="margin-top:10px; text-align:right;">
+                <button class="action-btn-sm sec" onclick="sendStarter('Explain in depth: ${escapeHtml(item.name)}')">Ask AI Assistant About This</button>
+              </div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `).join("");
+  } catch (err) {
+    container.innerHTML = `<div style="font-size:12px; color:var(--red);">Failed to load handbook: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function toggleVaultItem(headEl) {
+  const body = headEl.nextElementSibling;
+  body.classList.toggle("open");
+  const arrow = headEl.querySelector("span:last-child");
+  if (arrow) arrow.textContent = body.classList.contains("open") ? "▲" : "▼";
+}
+</script>
+
+<!-- Emergency Strobe Beacon Overlay -->
+<div class="beacon-strobe-overlay" id="beaconStrobeOverlay">
+  <div style="font-size:26px; font-weight:bold; color:var(--red); letter-spacing:2px; text-align:center;">🚨 OPTICAL SOS BEACON ACTIVE 🚨</div>
+  <div style="font-size:18px; color:#fff; font-family:var(--font-mono);" id="strobeMorseText">... --- ...</div>
+  <button class="stop-beacon-floating-btn" onclick="closeStrobeSOS()">STOP EMERGENCY BEACON</button>
+</div>
+
+</body>
+</html>

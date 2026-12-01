@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="coralGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e2876a" />
+      <stop offset="50%" stop-color="#d97757" />
+      <stop offset="100%" stop-color="#b85839" />
+    </linearGradient>
+    <linearGradient id="subtleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d97757" />
+      <stop offset="100%" stop-color="#e2876a" />
+    </linearGradient>
+  </defs>
+
+  <!-- Dark Background (matches UI) -->
+  <rect width="500" height="500" fill="#121110" rx="60"/>
+
+  <g transform="translate(50, 40)">
+    <!-- Stylized "C" Arc -->
+    <path d="M 180,60 C 95,60 30,125 30,210 C 30,295 95,360 180,360 C 235,360 280,330 295,310 L 255,275 C 240,295 212,315 180,315 C 122,315 75,268 75,210 C 75,152 122,105 180,105 C 220,105 255,130 270,165 L 315,130 C 285,85 235,60 180,60 Z" 
+          fill="url(#coralGrad)" />
+
+    <!-- Stylized "A" Triangle Structure -->
+    <path d="M 235,60 L 375,340 L 320,340 L 285,270 L 185,270 L 170,240 L 270,240 L 235,170 L 185,270 L 155,270 Z" 
+          fill="url(#coralGrad)" />
+
+    <!-- Brain / Circuit Node Graphic inside A -->
+    <g transform="translate(195, 155) scale(0.85)">
+      <!-- Left Brain Half (Organic lobes) -->
+      <path d="M 35,10 C 20,10 10,22 10,35 C 5,42 5,55 12,65 C 5,72 5,88 12,98 C 6,108 10,125 22,130 C 28,135 35,130 35,125 Z" 
+            fill="none" stroke="url(#coralGrad)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 35,40 C 22,40 18,50 24,60 C 20,70 20,82 28,90 C 22,100 28,110 35,115" 
+            fill="none" stroke="url(#coralGrad)" stroke-width="4" stroke-linecap="round" />
+      
+      <!-- Center Divider -->
+      <line x1="38" y1="12" x2="38" y2="132" stroke="url(#coralGrad)" stroke-width="5" stroke-linecap="round"/>
+
+      <!-- Right Circuit Half (Nodes & Tech traces) -->
+      <line x1="38" y1="28" x2="62" y2="28" stroke="url(#coralGrad)" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="68" cy="28" r="6" fill="url(#coralGrad)" />
+
+      <line x1="38" y1="52" x2="72" y2="52" stroke="url(#coralGrad)" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="78" cy="52" r="6" fill="url(#coralGrad)" />
+
+      <line x1="38" y1="76" x2="60" y2="76" stroke="url(#coralGrad)" stroke-width="5" stroke-linecap="round"/>
+      <line x1="60" y1="76" x2="74" y2="92" stroke="url(#coralGrad)" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="79" cy="98" r="6" fill="url(#coralGrad)" />
+
+      <line x1="38" y1="102" x2="66" y2="102" stroke="url(#coralGrad)" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="72" cy="102" r="6" fill="url(#coralGrad)" />
+
+      <line x1="38" y1="120" x2="55" y2="120" stroke="url(#coralGrad)" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="61" cy="120" r="5" fill="url(#coralGrad)" />
+    </g>
+  </g>
+
+  <!-- Typography: CHANDU AI LAB -->
+  <text x="250" y="420" 
+        font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" 
+        font-size="44" 
+        font-weight="800" 
+        letter-spacing="10" 
+        fill="#eae7e2" 
+        text-anchor="middle">CHANDU</text>
+        
+  <g transform="translate(0, 455)">
+    <line x1="90" y1="0" x2="160" y2="0" stroke="#d97757" stroke-width="3" stroke-linecap="round" />
+    <text x="250" y="6" 
+          font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" 
+          font-size="22" 
+          font-weight="700" 
+          letter-spacing="14" 
+          fill="#d97757" 
+          text-anchor="middle">AI LAB</text>
+    <line x1="340" y1="0" x2="410" y2="0" stroke="#d97757" stroke-width="3" stroke-linecap="round" />
+  </g>
+</svg>

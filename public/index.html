@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Offline AI Translator & Summarizer</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Local Ollama workspace</p>
+        <h1>Offline Translator & Summarizer</h1>
+      </div>
+      <nav class="tabs" aria-label="Main views">
+        <button class="tab active" data-view="translate" type="button">Translate</button>
+        <button class="tab" data-view="summarize" type="button">Summarize</button>
+        <button class="tab" data-view="settings" type="button">Settings</button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <section id="translate" class="view active" aria-labelledby="translate-title">
+        <div class="panel">
+          <div class="panel-heading">
+            <h2 id="translate-title">Translation</h2>
+            <span class="model-chip" data-active-model>mistral:latest</span>
+          </div>
+
+          <div class="language-grid">
+            <label>
+              Source
+              <input id="sourceLanguage" type="text" value="auto-detect" autocomplete="off">
+            </label>
+            <label>
+              Target
+              <input id="targetLanguage" type="text" value="English" autocomplete="off">
+            </label>
+            <label>
+              Tone
+              <select id="tone">
+                <option>natural and faithful</option>
+                <option>formal</option>
+                <option>simple</option>
+                <option>professional</option>
+                <option>casual</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="text-area-label" for="translateInput">Text to translate</label>
+          <textarea id="translateInput" placeholder="Paste text here..."></textarea>
+          <div class="actions">
+            <button id="translateButton" class="primary" type="button">Translate</button>
+            <button class="secondary" data-clear="translate" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div class="panel output-panel">
+          <div class="panel-heading">
+            <h2>Output</h2>
+            <button class="icon-button" data-copy="translateOutput" type="button" title="Copy output">Copy</button>
+          </div>
+          <pre id="translateOutput" class="output" aria-live="polite"></pre>
+        </div>
+      </section>
+
+      <section id="summarize" class="view" aria-labelledby="summarize-title">
+        <div class="panel">
+          <div class="panel-heading">
+            <h2 id="summarize-title">Summarization</h2>
+            <span class="model-chip" data-active-model>mistral:latest</span>
+          </div>
+
+          <div class="language-grid">
+            <label>
+              Style
+              <select id="summaryStyle">
+                <option>concise paragraph</option>
+                <option>bullet points</option>
+                <option>executive summary</option>
+                <option>study notes</option>
+                <option>action items</option>
+              </select>
+            </label>
+            <label>
+              Length
+              <select id="maxLength">
+                <option>about 80 words</option>
+                <option selected>about 120 words</option>
+                <option>about 200 words</option>
+                <option>as short as possible</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="text-area-label" for="summarizeInput">Text to summarize</label>
+          <textarea id="summarizeInput" placeholder="Paste a document, notes, or article excerpt here..."></textarea>
+          <div class="actions">
+            <button id="summarizeButton" class="primary" type="button">Summarize</button>
+            <button class="secondary" data-clear="summarize" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div class="panel output-panel">
+          <div class="panel-heading">
+            <h2>Output</h2>
+            <button class="icon-button" data-copy="summarizeOutput" type="button" title="Copy output">Copy</button>
+          </div>
+          <pre id="summarizeOutput" class="output" aria-live="polite"></pre>
+        </div>
+      </section>
+
+      <section id="settings" class="view settings-view" aria-labelledby="settings-title">
+        <div class="panel settings-panel">
+          <div class="panel-heading">
+            <h2 id="settings-title">Settings</h2>
+            <span id="healthStatus" class="status-chip">Checking Ollama</span>
+          </div>
+
+          <label>
+            Ollama model
+            <select id="modelSelect"></select>
+          </label>
+
+          <div class="settings-list">
+            <div>
+              <strong>Default model</strong>
+              <span id="defaultModelText">mistral:latest</span>
+            </div>
+            <div>
+              <strong>Ollama host</strong>
+              <span id="ollamaHostText">http://127.0.0.1:11434</span>
+            </div>
+            <div>
+              <strong>Model source</strong>
+              <span>Only models from your provided installed list are selectable.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

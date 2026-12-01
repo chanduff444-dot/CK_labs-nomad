@@ -1,0 +1,24 @@
+{
+  "nodes": [
+    {"id":"hardware","name":"Hardware","c":"#38bdf8","p":[-0.95,0.48,0.18],"d":"Detects CPU cores, RAM, disk & GPU VRAM to select the best offline model tier"},
+    {"id":"loader","name":"Model loader","c":"#22d3ee","p":[-0.62,0.68,-0.12],"d":"Loads your local Ollama / GGUF model into VRAM/RAM"},
+    {"id":"router","name":"Task router","c":"#5b92ff","p":[-0.98,-0.08,0.22],"d":"Classifies intent (Chat, Coding, Translate, RAG, Survival, Map) and routes local context"},
+    {"id":"memory","name":"Memory","c":"#a3e635","p":[-0.48,-0.48,-0.18],"d":"Injects conversation history, long-term facts & project notes from data/memory/"},
+    {"id":"embedder","name":"Embedder","c":"#2dd4bf","p":[-0.46,0.32,0.34],"d":"Encodes queries & documents locally with all-MiniLM-L6-v2"},
+    {"id":"index","name":"Vector index","c":"#34d399","p":[-0.12,0.68,-0.28],"d":"Hybrid BM25 + cosine vector store of your uploaded documents"},
+    {"id":"retriever","name":"Retriever","c":"#4ade80","p":[-0.02,0.42,0.38],"d":"Ranks and returns top cited passages from your local library"},
+    {"id":"vault","name":"Survival vault","c":"#f87171","p":[0.08,-0.62,0.28],"d":"Offline disaster handbook & survival_database.json protocols"},
+    {"id":"map_intel","name":"Map Intel","c":"#fb923c","p":[0.54,-0.46,-0.18],"d":"SQLite offline POIs, GPS tracks, hazard zones, waypoints & field notes"},
+    {"id":"translator","name":"Translator","c":"#f472b6","p":[0.58,0.56,0.20],"d":"7-language offline translation + native spoken audio (EN/TA/HI/TE/ML/JA/ZH)"},
+    {"id":"llm","name":"Local LLM","c":"#a78bfa","p":[0.20,0.02,0.02],"d":"Local Ollama inference engine generating grounded answers","big":1},
+    {"id":"output","name":"Output","c":"#facc15","p":[0.98,0.08,0.18],"d":"Streams formatted Markdown, citations & voice TTS to the UI"}
+  ],
+  "paths": {
+    "chat": ["router","memory","llm","output"],
+    "translate": ["router","translator","llm","output"],
+    "summarize": ["router","llm","output"],
+    "rag": ["router","embedder","index","retriever","llm","output"],
+    "survival": ["router","vault","map_intel","llm","output"],
+    "map": ["router","map_intel","llm","output"]
+  }
+}

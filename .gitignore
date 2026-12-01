@@ -1,0 +1,37 @@
+# Python & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Node
+node_modules/
+
+# Environment & secrets
+.env
+
+# Large local AI models & runtimes (downloaded via SETUP_ONCE.bat / download_models.py / download_tts_voices.py)
+models/
+runtime/
+*.gguf
+*.onnx
+*.bin
+*.apk
+
+# Local user session data, generated audio & personal logs
+data/audio/
+data/generated/
+data/memory/conversations/
+data/security/
+data/map_store.db
+data/last_run.json
+data/crash.log
+data/index/
+
+# Backups & OS junk
+*.bak
+.DS_Store
+Thumbs.db
+.qodo/

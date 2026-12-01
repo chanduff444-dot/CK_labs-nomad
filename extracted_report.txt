@@ -1,0 +1,479 @@
+[0] AI-POWERED PORTABLE OFFLINE LLM ASSISTANT FOR CHAT, TRANSLATION, SUMMARIZATION & DOCUMENT Q&A (RAG)
+[2] Minor project-1 report submitted
+[3] in partial fulfillment of the requirement for award of the degree of
+[5] Bachelor of Technology in
+[6] Computer Science and Engineering (Artificial Intelligence and Machine Learning)
+[7] By
+[12] Under the guidance of
+[13] Dr. S. LALITHA,B.Tech.,M.E.,Ph.D., ASSOCIATE PROFESSOR & HEAD
+[17] DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING (ARTIFICIAL INTELLIGENCE AND MACHINE LEARNING )
+[19] VEL TECH RANGARAJAN DR. SAGUNTHALA R&D INSTITUTE OF SCIENCE & TECHNOLOGY
+[20] (Deemed to be University Estd u/s 3 of UGC Act, 1956) Accredited by NAAC with A++ Grade CHENNAI 600 062, TAMILNADU, INDIA
+[21] November, 2026
+[23] AI-POWERED PORTABLE OFFLINE LLM ASSISTANT FOR CHAT, TRANSLATION, SUMMARIZATION & DOCUMENT Q&A (RAG)
+[24] Minor project-1 report submitted
+[25] in partial fulfillment of the requirement for award of the degree of
+[27] Bachelor of Technology in
+[28] Computer Science and Engineering (Artificial Intelligence and Machine Learning)
+[29] By
+[34] Under the guidance of
+[35] Dr. S. LALITHA,B.TECH.,M.E.,Ph.D., ASSOCIATE PROFESSOR & HEAD
+[39] DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING( ARTIFICIAL INTELLIGENCE AND MACHINE LEARNING )
+[41] VEL TECH RANGARAJAN DR. SAGUNTHALA R&D INSTITUTE OF SCIENCE & TECHNOLOGY
+[42] (Deemed to be University Estd u/s 3 of UGC Act, 1956) Accredited by NAAC with A++ Grade CHENNAI 600 062, TAMILNADU, INDIA
+[43] November, 2026
+[45] CERTIFICATE
+[47] It is certified that the work contained in the project report titled "AI-POWERED PORTABLE OFFLINE  LLM  ASSISTANT  FOR  CHAT,  TRANSLATION,  SUMMARIZATION  &
+[48] DOCUMENT Q&A (RAG)" by "Chandrajit.k” &(24UECL0009), M Medhini & (24UECL0032), OP Pavani & (24UECL0039)" has been carried out under my supervision and that this work has not been submitted elsewhere for a degree.
+[52] Signature of Supervisor Dr. S.Lalitha,B.TECH.,M.E.,Ph.D.,
+[53] Associate Professor & Head Computer Science and Engineering (Artificial Intelligence and Machine
+[54] Learning) School of Computing
+[55] Vel Tech Rangarajan Dr. Sagunthala R&D Institute of Science and Technology
+[56] November, 2026
+[61] Signature of Head of the Department	Signature of the Dean
+[63] Dr. S.Lalitha	Dr. S P. Chokkalingam
+[64] Associate Professor & Head
+[65] Computer Science and Engineering	Professor & Dean
+[66] (Artificial Intelligence and Machine Learning)			School of Computing School of Computing	Vel Tech Rangarajan Dr. Sagunthala R&D Vel Tech Rangarajan Dr. Sagunthala R&D		Institute of Science & Technology Institute of Science & Technology				November, 2026 November, 2026
+[68] DECLARATION
+[70] We declare that this written submission represents my ideas in our own words and where others’ ideas or words have been included, we have adequately cited and referenced the original sources. We also declare that we have adhered to all principles of academic honesty and integrity and have not misrepresented or fabricated or falsified any idea/data/fact/source in our submission. We understand that any violation of the above will be cause for disciplinary action by the Institute and can also evoke penal action from the sources which have thus not been properly cited or from whom proper permission has not been taken when needed.
+[75] (Signature) (CHANDRAJIT K)
+[76] Date:	/	/
+[81] (Signature) (M MEDHINI)
+[82] Date:	/	/
+[87] (Signature) (OP PAVANI)
+[88] Date:	/	/
+[90] APPROVAL SHEET
+[92] This project report AI-POWERED PORTABLE OFFLINE LLM ASSISTANT FOR CHAT, TRANSLATION, SUMMARIZATION & DOCUMENT Q&A (RAG) by CHANDRAJIT K(24UECL0009)
+[93] and M MEDHINI (24UECL0032), O.P. PAVANI (24UECL0039) is approved for the degree of B.Tech in Computer Science and En-gineering (Artificial Intelligence and Machine Learning).
+[104] Examiners	Supervisor
+[106] Dr. S. LALITHA,B.TECH.,M.E.,Ph.D.,
+[111] Date:	/	/ Place:
+[113] ACKNOWLEDGEMENT
+[115] We express our deepest gratitude to our Honorable Founder Chancellor and President Col. Prof. Dr. R. RANGARAJAN B.E. (Electrical), B.E. (Mechanical), M.S (Automobile), D.Sc., and Foundress President Dr. R. SAGUNTHALA RANGARAJAN M.B.B.S. Vel Tech Rangarajan Dr. Sagunthala R&D Institute of Science and Technology, for their blessings.
+[117] We express our sincere thanks to our respected Chairperson and Managing Trustee Mrs. RAN-GARAJAN MAHALAKSHMI KISHORE,B.E., Vel Tech Rangarajan Dr. Sagunthala R&D Insti-tute of Science and Technology, for her blessings.
+[119] We are very much grateful to our beloved Vice Chancellor Prof. Dr.RAJAT GUPTA, for provid-ing us with an environment to complete our project successfully.
+[121] We record indebtedness to our Professor & Dean, School of Computing, Dr. S P. CHOKKALINGAM, M.Tech., Ph.D., Professor & Associate Dean, Dr. V. DHILIP KU-MAR,M.E.,Ph.D.,& Professor and Assistant Dean, Dr. R. PARTHASARATHY,M.E.,Ph.D., for immense care and encouragement towards us throughout the course of this project.
+[123] We are thankful to our Associate Professor & Head, Department of Artificial Intelligence and Machine Learning, Dr. S. LALITHA,B.TECH.,M.E.,Ph.D., for providing immense support in all our endeavors.
+[125] We also take this opportunity to express a deep sense of gratitude to our Internal Supervisor Dr.
+[126] S. LALITHA,B.TECH.,M.E.,Ph.D., for her cordial support, valuable information and guidance, she helped us in completing this project through various stages.
+[128] A special thanks to our Project Coordinators Mrs.E.Pavithra,M.E., for her valuable guidance and support throughout the course of the project.
+[130] We thank our department faculty, supporting staff and friends for their help and guidance to com-plete this project.
+[136] CHANDRAJIT K	(24UECL0009)
+[137] M MEDHINI	(24UECL0032)
+[138] O.P.PAVANI	(24UECL0039)
+[140] ABSTRACT
+[141] Cloud AI assistants need a connection and send every question and document to remote servers, while locally installed AI tools demand installation, technical skill and a powerful computer. This makes private, always-available AI hard to obtain for students and professionals who work of-fline, on shared machines or with confidential files.
+[142] This project presents a portable, privacy-first AI assistant that lives entirely on a pen drive and runs on any Windows PC with no installation and no internet. A launcher detects the host RAM, CPU cores and GPU and selects a small, medium or large 4-bit quantized (GGUF) model, which is served through llama.cpp. A Python FastAPI backend routes chat, English–Tamil translation, summarization and document questions to the model, and a ChatGPT-style web interface on localhost presents the results.
+[143] The new component in Review-2 is Retrieval-Augmented Generation (RAG).
+[144] PDF and TXT files are extracted, split into overlapping chunks, embedded on the CPU and indexed with FAISS on the drive. For each question the nearest chunks are retrieved and passed to the model with an answer-only-from-context instruction, and the source file and page are shown beside the answer. When nothing relevant is found the assistant replies that the answer is not in the doc-uments. The system is evaluated on low-spec and higher-spec PCs for startup time, response speed, answer quality and offline operation.
+[145] Keywords: Offline AI, Portable AI, Pen Drive, Large Language Model, llama.cpp, GGUF, Quantization, Retrieval-Augmented Generation, FAISS, Sentence Em-beddings, English–Tamil Translation, Summarization, FastAPI, Privacy-first Computing.
+[147] LIST OF FIGURES
+[149] Index                                           Tittle                                                    page no
+[150] Overall architecture of the portable offline assistant . . . . . . .	9
+[151] Data flow diagram of the assistant	10
+[152] Use case diagram	11
+[153] Class diagram	12
+[154] Sequence diagram of a document question	13
+[155] Collaboration diagram of a document question	14
+[156] Activity diagram of the workflow	15
+[157] E-R diagram of the stored data	16
+[158] Portable launcher detecting the hardware and selecting the model tier	21
+[159] Chat web interface with task selector and document upload	22
+[160] Document indexing log showing files, chunks and time	23
+[161] RAG query with cited answer and retrieved chunks	23
+[162] Test results on PCs of different capability	26
+[163] Output 1: question, uploaded PDF and cited answer	29
+[164] Output 2: chat, Tamil translation, summary, RAG answer and multi-PC results	29
+[166] LIST OF TABLES
+[168] Unit test results	24
+[169] Integration test results	25
+[170] System test results	25
+[171] Measured performance on test PCs	27
+[172] Comparison of existing and proposed systems	28
+[174] LIST OF ACRONYMS AND ABBREVIATIONS
+[179] USB	Universal Serial Bus
+[181] TABLE OF CONTENTS
+[184] Page.No
+[186] ABSTRACT	v
+[189] Chapter 1
+[190] INTRODUCTION
+[193] Introduction
+[195] Large Language Models (LLMs) have become everyday tools for writing, studying, translating and searching for information. Most people reach them through cloud chatbots, which give strong answers but depend on a stable internet connection and process every query on servers owned by the provider. In a village with no signal, on a train, in an examination laboratory or while handling a confidential syllabus, report or personal record, such a service is either unavailable or unsuitable. Cloud usage is also tied to accounts, quotas and subscriptions.
+[196] Open-weight models such as LLaMA, Mistral and Qwen and efficient run-times such as llama.cpp and llamafile now allow useful LLMs to run on ordinary computers [3]. Post-training quantization reduces the memory needed by the model weights to roughly a quarter of their 16-bit size [7], [8], and the single-file GGUF format packages weights, tokenizer and metadata to-gether. However, a user who wants to run such a model locally must still install a runtime, download several gigabytes of model files, decide which model size fits the computer, and operate a command line. The resulting setup is also tied to one machine.
+[197] This project treats the pen drive itself as the product. The inference runtime, quantized models, embedding model, Python backend, web interface and the user’s documents are all stored on one USB drive. A launcher script runs directly from the drive without installation or administrator rights, reads the RAM, CPU cores and GPU of the host PC and selects a small, medium or large model tier. A FastAPI backend on localhost then serves chat, English–Tamil translation, summarization and document question answering to a ChatGPT-style browser interface. In Review-2 the system is extended with Retrieval-Augmented Generation (RAG) [2], so that answers can be grounded in the user’s own PDF and TXT files and shown with their source file and page.
+[199] Examples include translating an English notice into Tamil offline, summarizing a circular, or asking questions about a PDF syllabus, all without any data leaving the computer.
+[201] Aim of the project
+[203] The aim of this project is to design and implement a portable, offline and privacy-first AI assistant that is stored entirely on a pen drive and provides chat, English–Tamil translation, summarization and document question answering with source citations on any Windows PC, with no installation and no internet connection. The specific objectives are:
+[204] To package the runtime, quantized models, backend, user interface and documents on a single pen drive that starts without installation or admin-istrator rights.
+[205] To detect the host RAM, CPU cores and GPU at start-up and select a small, medium or large model tier automatically.
+[206] To serve chat, English↔Tamil translation and summarization through a FastAPI backend with a task router and streaming responses.
+[207] To provide a ChatGPT-style web interface with a task selector, language selector, document upload and a panel showing the source passages used.
+[208] To implement a local RAG pipeline that extracts, chunks, embeds and indexes PDF/TXT files and answers questions only from the retrieved con-text, with file name and page citations.
+[209] To keep all queries, documents, indices and chat history on the local device so that no cloud service is contacted during use.
+[210] To test the system on low-spec and higher-spec PCs and report startup time, response speed, answer quality and offline operation.
+[212] Project Domain
+[214] The project lies in the domain of on-device artificial intelligence and natural language processing. Transformer-based language models [1] are compressed
+[216] by 4-bit quantization  [8] and executed by CPU-friendly runtimes [17], so that billions of parameters fit into the memory of an ordinary laptop. On top of the generative model the project uses dense sentence embeddings [9] and vector similarity search [11] to retrieve text from the user’s documents, which is the retrieval half of Retrieval-Augmented Generation [2]. English–Tamil translation and summarization are treated as prompt-driven tasks of the same local model, and dedicated translation models such as NLLB-200 and IndicTrans2 [13] are considered where translation quality for Tamil needs to be higher.
+[217] The second part of the domain is portable systems engineering and privacy-by-design software. The application must locate its files relative to the drive letter, detect unknown hardware, choose a configuration that fits it, start local services and leave no installation behind. Because every computation happens on the host PC, the safest way to protect a document from a remote server, which is never to send it, is built into the architecture. The target users are students, teachers, researchers, office staff and small-business owners, especially Tamil-speaking users in low-connectivity environments, who need an AI helper that is free of subscriptions, works anywhere and keeps their files private.
+[219] Scope of the Project
+[221] The scope covers a complete offline assistant that runs from a USB drive on Windows PCs, with a Linux and macOS launcher planned as future work. It in-cludes the portable launcher and hardware detector; model tiers (small, medium and large) chosen by the available RAM and CPU; CPU-only inference by de-fault with optional GPU offload; chat with conversation history; English–Tamil translation; summarization of pasted text and files; PDF and TXT ingestion with chunking, local embedding and a FAISS index; RAG question answering with source citations and a ”not found in your documents” fallback; and a browser interface served on localhost. The prototype is tested on several PCs of different capability, and speed and answer quality are recorded for each.
+[222] The following are outside the scope of the present work: training or fine-tuning language models, use of cloud APIs, mobile applications, optical charac-ter recognition of scanned PDFs, and languages other than English and Tamil as supported features. Small quantized models are less capable than very large
+[224] cloud models, translation of specialised Tamil text may need review, and an-swers drawn from documents depend on the quality of text extraction. The assistant is therefore a decision-support tool whose output should be checked by the user for critical work.
+[226] Chapter 2
+[228] LITERATURE REVIEW
+[230] Literature Review
+[232] This section reviews prior work on open-weight language models, model quantization, retrieval-augmented generation, embeddings and vector search, machine translation for Indian languages, summarization and local inference runtimes, which form the technical background of the project.
+[233] A. Vaswani et al. introduced the Transformer, an architecture based entirely on self-attention that replaced recurrent networks and became the basis of modern language models. Its memory cost, which grows with the number of parameters and with the key–value cache of the context window, explains why model size must be matched to the RAM of the host PC and motivates the hardware-adaptive tier selection of this project.
+[234] P. Lewis et al. proposed Retrieval-Augmented Generation, which com-bines a retriever over an external document collection with a generative model. Grounding the generation in retrieved passages improved accuracy on knowledge-intensive tasks and made the source of an answer inspectable. This is the basis of the document question answering and source citation module of the proposed system.
+[235] H. Touvron et al. released LLaMA, a family of open-weight foundation models trained on public data, and showed that models of about 7 billion pa-rameters can be competitive with much larger ones. This made it possible to execute capable language models locally and offline. [4] The follow-up Llama 2 added openly released chat-tuned models, which enable privately hosted assis-tants. [5] A. Q. Jiang et al. presented Mistral 7B, which reaches strong quality at a small size and is another model suitable for local inference. [6] The Qwen3 technical report describes a family of open models of many sizes with multilin-gual support, which allows one family to be offered in small, medium and large tiers as in this project.
+[236] [7] E. Frantar et al. proposed GPTQ, a post-training quantization method
+[238] that compresses generative transformers to 3–4 bits per weight with small loss in accuracy. [8] J. Lin et al. proposed AWQ, which protects the most important weights using activation statistics and thereby improves low-bit quantization. These works explain how a model that needs tens of gigabytes at 16-bit precision can run in a few gigabytes of RAM on low-end PCs, which is the premise of the 4-bit GGUF models used here.
+[239] [9] N. Reimers and I. Gurevych introduced Sentence-BERT, which pro-duces fixed-size sentence embeddings that can be compared by distance or co-sine similarity, making semantic search over text chunks fast on a CPU. [10]
+[240] V. Karpukhin et al. showed with Dense Passage Retrieval that learned dense vectors can outperform keyword retrieval for open-domain question answering.
+[241] [12] S. Robertson and H. Zaragoza described the BM25 probabilistic ranking function, which remains a strong keyword baseline. Together these works mo-tivate embedding-based retrieval, with an optional keyword (BM25) and vector hybrid, in the RAG pipeline. [11] J. Johnson et al. described FAISS, a library for efficient similarity search over dense vectors, which the project uses to index document chunks on the pen drive.
+[242] [13] The IndicTrans2 work presents neural machine translation models cov-ering the 22 scheduled Indian languages including English–Tamil, and [14] the NLLB team’s No Language Left Behind model translates between 200 languages including low-resource ones. Both show that translation quality for Tamil de-pends strongly on the training data and justify comparing candidate models for Tamil before the final choice. [15] M. Lewis et al. proposed BART, a denois-ing sequence-to-sequence model that is effective for abstractive summarization and is the reference point for the summarization task of the assistant. [16] A. Radford et al. presented Whisper, a speech recognition model trained with large-scale weak supervision, which is relevant to the optional voice input of the interface.
+[243] [17] G. Gerganov’s llama.cpp is a C/C++ inference engine that runs quan-tized GGUF models efficiently on CPUs with optional GPU offloading, and [18] Mozilla’s llamafile packages a model and runtime into a single executable file. Their small, dependency-free binaries make a no-installation, portable design possible and form the runtime layer of this project.
+[245] Gap Identification
+[247] The literature shows that each ingredient of a private offline assistant exists, but the ingredients are scattered across separate tools and are not delivered together in a portable form that an ordinary user can carry. The gaps identified are:
+[248] Cloud dependence and privacy risk. Popular assistants need internet access and send queries and documents to external servers, so they cannot be used offline or with confidential files.
+[249] Complex installation of local tools. Local runtimes need dependencies, model downloads and command-line skills, and the setup is bound to one computer.
+[250] No hardware-adaptive behaviour. Users must choose the model size and quantization themselves, and a wrong choice causes crashes or very slow responses [7].
+[251] Limited portability. Existing local setups are not designed to run from removable media on any PC without installation.
+[252] Weak English–Tamil support. Few offline tools offer tested English–Tamil translation as a built-in feature [13].
+[253] Ungrounded answers. A local model alone cannot answer from the user’s own files and gives no sources, whereas RAG can [2]. Few portable tools combine local RAG with page-level citations.
+[254] Scattered functions. Chat, translation, summarization and document search are usually provided by different applications rather than one interface.
+[255] The proposed system is designed to fill these gaps with one plug-and-play pen drive that adapts to the host hardware, runs fully offline, supports Tamil and grounds its answers in the user’s own documents.
+[257] Chapter 3
+[259] PROJECT DESCRIPTION
+[261] Existing System
+[263] At present a user who wants AI assistance has two broad choices. The first is a cloud assistant used through a website or app, where the model runs in a data centre and the user’s prompts and uploaded files travel over the internet. The second is a locally installed tool, such as a desktop LLM runner or a command-line inference engine, where the user installs a runtime, downloads model files and selects a model manually. Document question answering in the first case means uploading the file to the provider, and in the second case usually means assembling a separate retrieval stack.
+[264] These systems work well for individual users on a single well-equipped computer with a network, but they are poorly suited to the situations targeted by this project: shared college or office PCs where nothing can be installed, locations without connectivity, and work with confidential documents. The main disadvantages of the existing systems are:
+[265] Internet dependency: cloud assistants stop working without a connection and become slow on weak networks.
+[266] Privacy exposure: prompts and uploaded documents are processed on re-mote servers under the provider’s policy.
+[267] Cost and limits: accounts, subscriptions and usage quotas restrict access.
+[268] Installation burden: local tools need dependencies, manual model manage-ment and often administrator rights.
+[269] Manual model choice: the user must know which model size and quantiza-tion suit the hardware.
+[270] Not portable: a local installation stays on one computer and cannot be carried to another.
+[272] No grounding in personal files: general chatbots cannot answer from private PDFs without uploading them, and do not show the source of an answer.
+[274] Problem statement
+[276] Given an arbitrary Windows PC with unknown hardware, no internet con-nection and no permission to install software, the problem is to provide an AI assistant that (i) starts from a pen drive with one action, (ii) selects a model that runs acceptably on the RAM, CPU and GPU of that PC, (iii) supports chat, English–Tamil translation and summarization, (iv) answers questions about the user’s own PDF and TXT files with source citations, and (v) keeps all data on the drive and the local machine. The central difficulty is the trade-off between model quality and available resources: a model that is too large will not load or will be unusably slow, while one that is too small gives poor answers. A hardware-adaptive tier selector combined with quantized models and local re-trieval is therefore required.
+[277] The proposed system solves this problem with a modular architecture con-sisting of a launcher and hardware detector, a local LLM engine, a backend with task routing, a web interface, a document indexer and a RAG query pipeline. The advantages of the proposed system over existing practice are:
+[278] Zero installation: the drive is self-contained and needs no administrator rights.
+[279] Full offline operation: no network is required after the drive has been pre-pared.
+[280] Privacy by design: prompts, documents, embeddings and chat history never leave the device.
+[281] Hardware-aware: the launcher chooses the model tier that matches the host PC.
+[282] Grounded answers: RAG gives document-based answers with file and page citations and reduces wrong answers.
+[283] Multi-function: chat, translation, summarization and document Q&A are available in one interface.
+[284] Familiar interface: a ChatGPT-style browser UI that needs no training.
+[286] System Specification
+[288] Hardware Specification
+[290] The hardware below is recommended for the prototype. Smaller tiers run on modest machines, and the larger tiers benefit from more memory and a GPU.
+[291] Pen drive: 64 GB (minimum 32 GB), USB 3.0 or higher, with good sequen-tial read speed because model loading time depends on it.
+[292] Processor: 64-bit CPU with AVX2 support; at least 4 cores for the small tier and 8 or more cores for the medium and large tiers.
+[293] Memory (RAM): 8 GB for the small tier, 16 GB for the medium tier and 32 GB for the large tier.
+[294] Graphics (optional): NVIDIA GPU with 8 GB VRAM or more for GPU offload of model layers.
+[295] Storage on host: none required; all files are read from the pen drive.
+[296] Display: Full-HD (1920×1080) monitor and a modern browser for the web interface.
+[298] Software Specification
+[300] The software stack uses open-source components that can be placed on the drive.
+[301] Operating system: Windows 10/11 (64-bit); Linux and macOS launchers are planned.
+[302] Launcher: batch/PowerShell script (launcher.bat) and hw_detect.py.
+[303] Programming language: portable Python 3.11 stored on the drive.
+[304] LLM runtime: llama.cpp / llamafile with 4-bit quantized GGUF models (Qwen3 family, for example Qwen3-4B for the medium tier).
+[305] Auxiliary models: NLLB-200 for translation, Whisper for speech input and Piper for speech output, where enabled.
+[306] Backend: FastAPI with Uvicorn, serving /chat, /translate, /summarize and
+[307] /ask-docs.
+[309] Document processing: PyMuPDF / pypdf for PDF text extraction, NumPy, sentence-transformers for embeddings and FAISS for vector search.
+[310] Frontend: HTML, CSS and JavaScript served on localhost with all assets bundled.
+[311] Storage: files on the pen drive (documents, FAISS index, chat history).
+[312] Browser: any modern browser (Chrome, Edge or Firefox).
+[314] Standards and Policies
+[316] Portable Python runtime
+[317] The application ships its own Python interpreter and libraries on the drive, so that the same versions are used on every PC and the host system is not modified. Pinned package versions in requirements.txt make the environment reproducible.
+[318] Standard Used: ISO/IEC 27001 (Information security management) FastAPI backend on localhost
+[319] The backend listens only on the loopback address (127.0.0.1) and makes no outbound network calls, so the documents and queries of the user cannot be reached from other computers. All routes exchange JSON or streamed plain text over HTTP.
+[320] Standard Used: ISO/IEC 27001 and ISO/IEC 27701 (Privacy information management )
+[321] Model formats and licenses
+[322] Models are stored in the open GGUF format and documents in PDF or plain text. Each model is used under its own open licence, and the licence files are kept beside the model on the drive.
+[323] Standard Used: Open-licence terms of each model (for example Apache-2.0) Software quality and testing
+[324] The software is reviewed against functional suitability, performance efficiency, portability and security, and the test cases in Chapter 5 are recorded in the format of a test plan with identifier, input, expected output and result.
+[325] Standard Used: ISO/IEC 25010 (Systems and software quality models) and IEEE 829 (Software test documentation)
+[327] Chapter 4
+[329] METHODOLOGY
+[333] Proposed System
+[335] The proposed system effectively converts a pen drive into a self-contained AI workstation through a well-structured flow. When the user plugs in the device and launches it, the following steps unfold:
+[336] Hardware Detection: Automatically identifies the PC's hardware specifications, such as RAM, CPU, and GPU.
+[337] Model Tier Selection: Based on the detected hardware, an appropriate model tier (small, medium, or large) is selected to ensure optimal functionality.
+[338] Local Runtime Initialization: The system then starts the necessary local runtime and backend services, enabling the execution of various AI functionalities.
+[339] Browser Interface Launch: Finally, a user-friendly web interface is presented for interaction with the AI features.
+[340] Key Functionalities
+[341] This AI workstation excels by offering capabilities like:
+[342] Interactive Chat: Users can engage in conversational interactions with the AI.
+[343] Real-time Translation: Enables seamless translation between English and Tamil.
+[344] Text Summarization: Condenses lengthy documents and texts into concise summaries.
+[345] Document Question Answering: Users can query their local documents (e.g., PDFs and TXT files) for specific information.
+[346] All operations are interdependent and designed to consume outputs from the previous steps, allowing stages to be modularly replaced based on user requirements.
+[347] Distinguishing Features
+[348] The standout attributes of this system are:
+[349] No Installation Needed: Users can run the system directly from the pen drive without installation, ensuring great portability.
+[350] Offline Functionality: Fully operational without an internet connection, safeguarding user privacy.
+[351] Adaptive Model Selection: The system intelligently determines the most suitable model tier for the detected hardware.
+[353] General Architecture
+[356] Figure 4.1: Overall architecture of the portable offline assistant
+[358] Figure 4.1 shows the architecture, which has four runtime layers and a stor-age layer on the pen drive. The frontend is a browser interface with a chat window, task selector, file upload and a result panel with sources. The backend is a Python service containing the launcher and hardware detector, the model selector, the task router and the RAG pipeline. The local AI engine consists of the llama.cpp runtime, the quantized LLM, the embedding model and the vector index. The pen drive holds the launcher and runtime, the model files for the small, medium and large tiers, the application code and UI, and the documents and chat data.
+[359] Everything runs from the drive and no cloud call is made during use. The browser UI talks to the local backend, the task router sends chat, translate, summarize or document questions to the engine, and the RAG pipeline retrieves chunks from the local index before the LLM answers. The launcher picks the model tier from the RAM and CPU of the host PC.
+[361] Design Phase
+[363] Data Flow Diagram
+[366] Figure 4.2: Data flow diagram of the assistant
+[368] Figure 4.2 shows two flows. In the indexing flow the user uploads a PDF or TXT file, the text is extracted and split into chunks, each chunk is embedded, and the vectors and metadata are written to the local vector index on the pen drive. In the query flow the user question is embedded, the top-k chunks are retrieved from the index, a prompt containing the question and the retrieved context is built, and the LLM generates the answer, which is displayed with its sources. Documents and questions never leave the PC, and all data stores reside on the pen drive.
+[370] Use Case Diagram
+[373] Figure 4.3: Use case diagram
+[375] Figure 4.3 shows the user as the main actor. The use cases are launching the assistant, chatting, translating between English and Tamil, summarizing text or a file, uploading documents, asking questions about documents, viewing sources, and clearing history or the index. The use case ”ask questions about documents” includes ”retrieve passages”, and every task includes the automatic selection of the model tier at start-up.
+[377] Class Diagram
+[380] Figure 4.4: Class diagram
+[382] Figure 4.4 maps the modules to classes. Launcher holds the operating system information, RAM, CPU cores and GPU flag and provides detect_hardware(), select_tier() and start_services(). ModelRunner stores the model path and tier and provides load(), generate(prompt) and embed(text). TaskRouter owns the system prompts and provides chat(), translate(), summarize() and ask_docs(). DocumentIndexer holds the chunk size, overlap and index path and provides extract(), chunk() and embed_and_store(). Retriever holds the value of k and the index and provides search() and build_context(). ChatSession keeps the message history, task and language.
+[384] Sequence Diagram
+[387] Figure 4.5: Sequence diagram of a document question
+[389] Figure 4.5 shows the order of messages for one document question. (1) The user types a question in the Web UI, (2) the UI sends POST /ask-docs to the backend, (3) the backend calls search(query) on the retriever, (4) the retriever returns the top-k chunks, (5) the backend sends the prompt with the context to the LLM engine, (6) the engine streams the generated tokens, (7) the backend returns the answer with its sources, and (8) the UI displays them.
+[391] Collaboration diagram
+[394] Figure 4.6: Collaboration diagram of a document question
+[396] Figure 4.6 shows the same interaction as the sequence diagram but empha-sises the links between objects. The numbered messages are the submission of the question by the UI, the call to the backend, the retrieval of chunks, the con-struction of the prompt and the generation by the model. The backend object is the central coordinator, and the pen-drive storage (index and documents) is the only shared persistent object.
+[398] Activity Diagram
+[401] Figure 4.7: Activity diagram of the workflow
+[403] Figure 4.7 shows the control flow. The user plugs in the drive, the launcher detects the RAM, CPU and GPU, selects the model tier, starts the runtime and the server, and opens the chat UI. The user then chooses a task. For chat, translate and summarize the router builds the task prompt and streams the answer. For document questions the flow checks whether any retrieved chunk is relevant: if so a grounded prompt is built and the answer is shown with sources, otherwise the assistant replies that the answer was not found in the documents.
+[405] Entity-Relationship Diagram
+[408] Figure 4.8: E-R diagram of the stored data
+[410] Figure 4.8 shows the stored entities. A ChatSession (session_id, started_at, model_tier) has many Message records (msg_id, session_id, role, content, task_type, timestamp). A Document (doc_id, filename, file_type, added_at) has many Chunk records (chunk_id, doc_id, page_no, text, embedding), and a message that answers a document question cites one or more chunks, giving a many-to-many relationship between messages and chunks.
+[412] Algorithm & Pseudo Code
+[414] Algorithm
+[416] Start launcher.bat from the pen drive and resolve all paths relative to the drive.
+[417] Read the total RAM, CPU cores and GPU presence of the host PC.
+[418] Select the model tier from the RAM (initial thresholds: below 12 GB small, 12–24 GB medium, above 24 GB large; tuned during testing) and load the corresponding 4-bit GGUF model with llama.cpp.
+[419] Start the FastAPI backend on localhost and open the browser at the local address.
+[421] For chat, translate and summarize, let the task router add the system prompt of the task and the conversation history and stream the generated tokens to the UI.
+[422] For an uploaded PDF/TXT file, extract the text, split it into overlapping chunks (about 400 words with an overlap of 50 words), embed every chunk and store the vectors and metadata in the FAISS index on the drive.
+[423] For a document question, embed the question and retrieve the top-k nearest chunks (optionally combined with BM25 keyword scores).
+[424] If no chunk is sufficiently similar, reply ”not found in your documents”.
+[425] Otherwise build a prompt ”answer only from the context below” with the retrieved chunks, generate the answer and display it with the file name and page of each source.
+[426] The retrieval step uses the distance between the question embedding q and a chunk embedding d. For unit-length embeddings the Euclidean distance and cosine similarity give the same ranking:
+[427] q · d
+[428] sim(q, d) =	,	q − d  2 = 2 − 2 sim(q, d)                   - (1)
+[429] A model fits a host PC when the memory of the weights, the key–value cache of the context window and a safety margin for the operating system and browser do not exceed the available RAM:
+[430] Mmodel + Mkv + Mmargin ≤ RAMavailable                 -(2)
+[431] Chunking uses a window of L words with an overlap of O words, so that consecutive chunks start L−O words apart and a sentence cut at one boundary appears whole in the neighbouring chunk.
+[433] Pseudo Code
+[437] 1
+[439] 2
+[441] 3
+[443] 4
+[445] 5
+[447] 6
+[449] 7
+[451] 8
+[453] 9
+[455] 10
+[457] 11
+[459] 12
+[461] 13
+[463] 14
+[465] 15
+[467] 16
+[469] 17
+[471] 18
+[473] 19
+[475] 20
+[477] 21
+[479] 22
+[481] 23
+[483] 24
+[485] 25
+[489] Data Set / Generation of Data (Description only)
+[491] The system trains no model, so no training data set is needed. The data used are: (i) pre-trained open-licence models, namely quantized GGUF lan-guage models in three tiers, a sentence-embedding model and, where enabled, translation and speech models, which are downloaded once when the drive is prepared; (ii) the user’s PDF and TXT documents, which are kept in the docu-ments folder of the drive; and (iii) the evaluation material prepared by the team, consisting of general chat prompts, English–Tamil sample sentences, paragraphs and notices for summarization, and documents with questions whose answers are known, together with questions that are not answered in the documents. The index files, chunk text and chat history are generated by the system itself on the drive.
+[493] Module Description
+[495] Module 1: Portable Launcher & Hardware Detector
+[497] The batch/PowerShell launcher runs directly from the pen drive with no installation and no administrator rights. It reads the total RAM, CPU core count and GPU presence, selects the small, medium or large model tier, starts
+[499] the runtime and backend and opens the browser at localhost. Figure 5.1 shows the launcher console.
+[501] Module 2: Local LLM Engine
+[503] The engine uses a transformer LLM in 4-bit quantized GGUF form, executed by llama.cpp or llamafile. It runs on the CPU by default with optional GPU offload. The small tier serves low-end PCs and the large tier high-end PCs, and the quality of English, Tamil and other languages is compared across candidate models before the final choice.
+[505] Module 3: Backend & Task Routing
+[507] A FastAPI service on localhost exposes /chat, /translate, /summarize and
+[508] /ask-docs. The task router adds the system prompt suited to the task (chat, English↔Tamil translation, summary or RAG), keeps the conversation history and streams the generated tokens back to the UI.
+[510] Module 4: Chat Web Interface
+[512] The ChatGPT-style interface is built with HTML, CSS and JavaScript and served on localhost. It offers a chat window, a task selector (Chat, Translate, Summarize, Ask documents), a language selector (English/Tamil), a PDF/TXT upload area and a panel that shows the answer together with the source passages used.
+[514] Module 5: Document Indexing (RAG ingestion)
+[516] This module extracts text from PDF/TXT files with PyMuPDF or pypdf, splits it into overlapping chunks of about 300–500 tokens while keeping the file name and page number, embeds the chunks with a small embedding model that runs on the CPU, and saves the vectors and metadata on the pen drive in a FAISS (or NumPy cosine) index.
+[518] Module 6: RAG Query Pipeline
+[519] The module embeds the question, retrieves the top-k similar chunks (option-ally a keyword/BM25 and vector hybrid), builds the grounded prompt ”answer
+[521] only from the context below”, lets the LLM generate the answer and shows the file name and page of each source. If nothing relevant is found, it replies ”not found in your documents”, which reduces hallucination while keeping the system offline and private.
+[523] Chapter 5
+[525] IMPLEMENTATION AND TESTING
+[527] Input and Output
+[529] Input Design
+[531] The inputs of the system are given through the browser interface and the launcher. The launcher needs no input except a double-click; it collects the host RAM, CPU and GPU automatically. In the interface the user selects a task (Chat, Translate, Summarize or Ask documents), chooses the language direction (English↔Tamil), types a message or pastes text, and optionally uploads one or more PDF or TXT files. Uploaded files are validated by extension and size before indexing.
+[534] Figure 5.1: Portable launcher detecting the hardware and selecting the model tier
+[538] Figure 5.2: Chat web interface with task selector and document upload
+[541] Output Design
+[543] Responses are streamed token by token into the chat window so that the user sees the answer as it is generated. Translation output shows the translated text, summaries are shown as short key points, and document answers are shown with numbered source references giving the file name, the page and the passage used. When nothing relevant is found, the message ”Not found in your documents” is displayed. A status badge shows that the assistant is offline and running locally.
+[547] Figure 5.3: Document indexing log showing files, chunks and time
+[550] Figure 5.4: RAG query with cited answer and retrieved chunks
+[553] Testing
+[555] Testing checks that every module works alone, that the modules work to-gether, and that the whole assistant works on PCs of different capability with the network disconnected. Each test case below is written with a test input and an expected output, and the result is recorded after running it.
+[557] Types of Testing
+[559] Unit testing
+[561] Input
+[565] 1
+[567] 2
+[569] 3
+[571] 4
+[573] 5
+[575] 6
+[577] 7
+[579] 8
+[584] Test result
+[586] Table 5.1: Unit test results
+[588] Integration testing
+[590] Input
+[594] 1
+[596] 2
+[598] 3
+[600] 4
+[602] 5
+[604] 6
+[606] 7
+[608] Test result
+[610] Table 5.2: Integration test results
+[612] System testing
+[614] Input
+[618] 1
+[620] 2
+[622] 3
+[624] 4
+[626] 5
+[628] 6
+[630] 7
+[632] 8
+[634] 9
+[636] 10
+[638] 11
+[640] 12
+[645] Test Result
+[647] Table 5.3: System test results
+[649] Functional, White Box and Black Box testing
+[651] Functional testing confirms each feature of the task selector (chat, translate, summarize, ask documents) against its expected result.	White box testing
+[653] inspects the internal logic: the branches of the tier selector, the chunk-overlap boundaries, the empty-retrieval fallback and every route of the task router. Black box testing uses only the inputs and outputs of the chat UI, such as prompts, uploads and language choice, and compares the answers with the expected results while the Wi-Fi is switched off.
+[655] Test Result
+[658] Figure 5.5: Test results on PCs of different capability
+[660] Chapter 6
+[662] RESULTS AND DISCUSSIONS
+[664] Efficiency of the Proposed System
+[666] The proposed assistant is evaluated on PCs of different capability for four measures: start-up time, response speed, answer quality and offline operation. Start-up time is the time from running the launcher to the first reply of the UI, and is dominated by the time needed to read the model file from the pen drive and to load it into memory, so it depends on the USB speed and the size of the selected tier. Response speed is the number of tokens generated per second, which depends mainly on the CPU or GPU and on the model size. Answer quality is judged on chat, translation, summarization and document questions using the test prompts of Chapter 5, and offline operation is confirmed by repeating every feature with the network disconnected.
+[667] The hardware-adaptive launcher is the main factor in efficiency. On a PC with little RAM it chooses a smaller model, which loads and answers faster, and on a PC with more RAM or a GPU it chooses a larger model that gives better answers, so the same drive gives usable behaviour on both. The RAG pipeline adds the cost of embedding the question and searching the index, which is small compared with the generation time, and in return the answer is grounded in the user’s documents and carries the source file and page. Table 6.1 records the measured values.
+[669] Table 6.1: Measured performance on test PCs
+[671] Comparison of Existing and Proposed System
+[673] Existing system: (cloud chatbot and manually installed local tools)
+[674] In the existing system a cloud chatbot gives strong answers but needs the inter-net and processes every query and uploaded file on a remote server. A manually installed local tool removes the cloud, but it must be installed on each com-puter, its model must be chosen by the user, and it has no built-in document search with sources. Neither is portable, and neither combines chat, English–Tamil translation, summarization and document Q&A in one offline package. Proposed system: (portable offline assistant with RAG)
+[675] The proposed system runs from a pen drive on any Windows PC without in-stallation or internet, selects the model tier automatically, offers four tasks in one interface and answers questions from the user’s own files with file and page citations. All data stay on the device. The cost is that small quantized models are less capable than large cloud models, and the speed depends on the host hardware.
+[677] Table 6.2: Comparison of existing and proposed systems
+[682] 1
+[684] 2
+[686] 3
+[688] 4
+[690] 5
+[692] 6
+[694] 7
+[696] Output
+[699] Figure 6.1: Output 1: question, uploaded PDF and cited answer
+[702] Figure 6.2: Output 2: chat, Tamil translation, summary, RAG answer and multi-PC results
+[704] Chapter 7
+[706] CONCLUSION AND FUTURE ENHANCEMENTS
+[708] Conclusion
+[710] This project built a portable, privacy-first AI assistant that lives on a pen drive and runs on any Windows PC with no installation and no internet. A hardware-adaptive launcher reads the RAM, CPU and GPU and selects a small, medium or large 4-bit quantized model, which is served by llama.cpp through a FastAPI backend to a ChatGPT-style browser interface. The assistant provides chat, English–Tamil translation and summarization, and in Review-2 it was extended with Retrieval-Augmented Generation, so that PDF and TXT files are chunked, embedded and indexed locally and questions are answered only from the retrieved context with the source file and page shown.
+[711] The work addresses the problems identified at the start: dependence on the cloud, privacy risk, hard-to-carry local AI, scattered tools and variation in hardware. Testing on PCs of different capability shows that speed and answer quality scale with the available hardware while all features operate offline. The limits should be stated plainly: small quantized models are less capable than very large cloud models, Tamil translation of specialised text needs review, and the quality of document answers depends on the text extracted from the files.
+[713] Future Enhancements
+[715] The first enhancement is to add Linux and macOS launchers so that the same drive runs on all common desktop systems, and to add GPU acceleration profiles for more graphics cards. The second is to improve language support by evaluating better Tamil models, adding more Indian languages and using a multilingual embedding model so that retrieval works well on Tamil documents.
+[717] Further work includes optical character recognition for scanned PDFs, a hybrid keyword and vector retrieval with re-ranking, encryption of the docu-ment index on the drive, a voice interface with offline speech recognition and synthesis, and a systematic evaluation of the quality of answers with a larger set of test questions.
+[719] Chapter 8
+[721] PLAGIARISM REPORT
+[723] Project Title: Portable Offline AI Assistant Using Local Large Language models .
+[724] Plagiarism Summary
+[728] Originality Statement
+[729] The project report describes the design and development of a Portable Offline AI Assistant using locally deployed Large Language Models. The content covers system architecture, hardware detection, AI-based translation, document summarization, Retrieval-Augmented Generation (RAG), and offline execution.
+[730] The project documentation is prepared in original academic language. External research papers, open-source libraries, pre-trained models, and other	reference materials are acknowledged wherever applicable.
+[732] Conclusion
+[734] The project aims to provide a portable, privacy-focused AI assistant that operates locally without depending on cloud-based services. The final similarity percentage must   be   verified   using   an   authorized   plagiarism   detection   tool.
+[736] Report Type: Plagiarism Report – Summary Page
+[745] Appendices
+[746] Appendix
+[748] Sample Source Code
+[750] The main files of the prototype are launcher.bat (starts everything from the pen drive), hw_detect.py (RAM, CPU, GPU and tier selection), app.py (FastAPI routes and task router), rag.py (extract, chunk, embed, index and retrieve) and index.html (chat UI). The listing of rag.py follows.
+[752] 1
+[754] 2
+[756] 3
+[758] 4
+[760] 5
+[762] 6
+[764] 7
+[766] 8
+[768] 9
+[770] 10
+[772] 11
+[774] 12
+[776] 13
+[778] 14
+[780] 15
+[782] 16
+[784] 17
+[786] 18
+[788] 19
+[790] 20
+[792] 21
+[794] 22
+[796] 23
+[798] 24
+[800] 25
+[802] 26
+[804] 27
+[806] 28
+[808] 29
+[810] 30
+[812] 31
+[814] 32
+[816] 33
+[818] 34
+[820] 35
+[822] 36
+[824] 37
+[826] 38
+[828] 39
+[830] 40
+[832] 41
+[834] 42
+[836] 43
+[838] 44
+[840] 45
+[842] 46
+[844] 47
+[846] 48
+[848] 49
+[850] 50
+[852] 51
+[854] 52
+[856] References
+[858] [1] A. Q. Jiang et al., “Mistral 7B,” arXiv:2310.06825, 2023.
+[859] [2] A. Vaswani et al., “Attention is all you need,” in Adv. Neural Inf. Process. Syst. (NeurIPS), vol. 30, 2017.
+[860] [3] E. Frantar et al., “GPTQ: Accurate post-training quantization for generative pre-trained transformers,” in Proc. ICLR, 2023.
+[861] [4] G. Gerganov, “llama.cpp: LLM inference in C/C++,” GitHub. https://github.com/ggerganov/llama.cpp
+[862] [5] H. Touvron et al., “LLaMA: Open and efficient foundation language models,” arXiv:2302.13971, 2023.
+[863] [6] H. Touvron et al., “Llama 2: Open foundation and fine-tuned chat models,” arXiv:2307.09288, 2023.
+[864] [7] J. Gala et al., “IndicTrans2: Towards high-quality and accessible machine translation models for all 22 scheduled Indian languages,” arXiv:2305.16307, 2023.
+[865] [8] J. Johnson, M. Douze, and H. Jegou, “Billion-scale similarity search with GPUs,” IEEE Trans. Big Data, vol. 7, no. 3, pp. 535–547, 2021.
+[866] [9] J. Lin et al., “AWQ: Activation-aware weight quantization for LLM compression and acceleration,” arXiv:2306.00978, 2023.
+[867] [10] M. Lewis et al., “BART: Denoising sequence-to-sequence pre-training for natural language generation, translation, and comprehension,” in Proc. ACL, 2020, pp. 7871–7880.
+[868] [11] M. Lewis et al., “Retrieval-augmented generation for knowledge-intensive NLP tasks,” in Adv. Neural Inf. Process. Syst., vol. 33, 2020, pp. 9459–9474.
+[869] [12] N. Reimers and I. Gurevych, “Sentence-BERT: Sentence embeddings using Siamese BERT-networks,” in Proc. EMNLP-IJCNLP, 2019, pp. 3982–3992.
+[870] [13] S. Robertson and H. Zaragoza, “The probabilistic relevance framework: BM25 and beyond,” Found. Trends Inf. Retr., vol. 3, no. 4, pp. 333–389, 2009.
+[871] [14] V. Karpukhin et al., “Dense passage retrieval for open-domain question answering,” in Proc. EMNLP, 2020, pp. 6769–6781.
+[872] [15] A. Yang et al., “Qwen3 technical report,” arXiv:2505.09388, 2025.
+[873] [16] A. Radford et al., “Robust speech recognition via large-scale weak supervision,” arXiv:2212.04356, 2022.
+[874] [17] Mozilla Ocho, “llamafile,” GitHub. https://github.com/Mozilla-Ocho/llama-file.

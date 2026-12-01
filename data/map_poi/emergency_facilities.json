@@ -1,0 +1,1221 @@
+{
+  "facilities": [
+    {
+      "name": "Apollo Hospitals Greams Road",
+      "category": "hospital",
+      "lat": 13.0604,
+      "lon": 80.2508,
+      "city": "Chennai",
+      "beds": 560,
+      "emergency": true
+    },
+    {
+      "name": "Government General Hospital (Rajiv Gandhi)",
+      "category": "hospital",
+      "lat": 13.082,
+      "lon": 80.2778,
+      "city": "Chennai",
+      "beds": 2000,
+      "emergency": true
+    },
+    {
+      "name": "AIIMS New Delhi",
+      "category": "hospital",
+      "lat": 28.5672,
+      "lon": 77.21,
+      "city": "New Delhi",
+      "beds": 2500,
+      "emergency": true
+    },
+    {
+      "name": "Safdarjung Hospital",
+      "category": "hospital",
+      "lat": 28.57,
+      "lon": 77.207,
+      "city": "New Delhi",
+      "beds": 1500,
+      "emergency": true
+    },
+    {
+      "name": "KEM Hospital Parel",
+      "category": "hospital",
+      "lat": 19.0024,
+      "lon": 72.8427,
+      "city": "Mumbai",
+      "beds": 1800,
+      "emergency": true
+    },
+    {
+      "name": "Lilavati Hospital Bandra",
+      "category": "hospital",
+      "lat": 19.0514,
+      "lon": 72.8296,
+      "city": "Mumbai",
+      "beds": 323,
+      "emergency": true
+    },
+    {
+      "name": "Victoria Hospital Bengaluru",
+      "category": "hospital",
+      "lat": 12.9644,
+      "lon": 77.575,
+      "city": "Bengaluru",
+      "beds": 1000,
+      "emergency": true
+    },
+    {
+      "name": "Manipal Hospital Old Airport Rd",
+      "category": "hospital",
+      "lat": 12.9585,
+      "lon": 77.648,
+      "city": "Bengaluru",
+      "beds": 600,
+      "emergency": true
+    },
+    {
+      "name": "Osmania General Hospital",
+      "category": "hospital",
+      "lat": 17.378,
+      "lon": 78.476,
+      "city": "Hyderabad",
+      "beds": 1168,
+      "emergency": true
+    },
+    {
+      "name": "SSKM Hospital",
+      "category": "hospital",
+      "lat": 22.5385,
+      "lon": 88.343,
+      "city": "Kolkata",
+      "beds": 1775,
+      "emergency": true
+    },
+    {
+      "name": "St Thomas' Hospital",
+      "category": "hospital",
+      "lat": 51.4988,
+      "lon": -0.1185,
+      "city": "London",
+      "beds": 840,
+      "emergency": true
+    },
+    {
+      "name": "NewYork-Presbyterian Hospital",
+      "category": "hospital",
+      "lat": 40.7644,
+      "lon": -73.9548,
+      "city": "New York",
+      "beds": 2600,
+      "emergency": true
+    },
+    {
+      "name": "National Disaster Response Force (NDRF) Base Camp",
+      "category": "shelter",
+      "lat": 13.011,
+      "lon": 80.209,
+      "city": "Chennai",
+      "capacity": 5000,
+      "emergency": true
+    },
+    {
+      "name": "Red Cross Emergency Relief Shelter",
+      "category": "shelter",
+      "lat": 13.071,
+      "lon": 80.258,
+      "city": "Chennai",
+      "capacity": 1200,
+      "emergency": true
+    },
+    {
+      "name": "Disaster Relief Shelter - Ramlila Maidan",
+      "category": "shelter",
+      "lat": 28.6415,
+      "lon": 77.231,
+      "city": "New Delhi",
+      "capacity": 10000,
+      "emergency": true
+    },
+    {
+      "name": "Civil Defense Center",
+      "category": "shelter",
+      "lat": 18.94,
+      "lon": 72.835,
+      "city": "Mumbai",
+      "capacity": 3000,
+      "emergency": true
+    },
+    {
+      "name": "Kanteerava Indoor Stadium Emergency Shelter",
+      "category": "shelter",
+      "lat": 12.9698,
+      "lon": 77.5926,
+      "city": "Bengaluru",
+      "capacity": 4000,
+      "emergency": true
+    },
+    {
+      "name": "Emergency Potable Water Hub 1",
+      "category": "water",
+      "lat": 13.08,
+      "lon": 80.27,
+      "city": "Chennai",
+      "emergency": true
+    },
+    {
+      "name": "Emergency Potable Water Hub 2",
+      "category": "water",
+      "lat": 28.62,
+      "lon": 77.215,
+      "city": "New Delhi",
+      "emergency": true
+    },
+    {
+      "name": "Sir Ivan Stedford Hospital",
+      "category": "hospital",
+      "lat": 13.125265,
+      "lon": 80.144278,
+      "city": "Ambattur",
+      "emergency": true
+    },
+    {
+      "name": "Madras Medical Mission Hospital - Institute of Cardio Vascular Diseases",
+      "category": "hospital",
+      "lat": 13.085996,
+      "lon": 80.187059,
+      "city": "Chennai",
+      "emergency": true
+    },
+    {
+      "name": "Tamil Nadu Government Dental College & Hospital, Chennai",
+      "category": "hospital",
+      "lat": 13.084889,
+      "lon": 80.282648,
+      "city": "Royapuram",
+      "emergency": true
+    },
+    {
+      "name": "Royapettah Government Hospital",
+      "category": "hospital",
+      "lat": 13.054491,
+      "lon": 80.26515,
+      "city": "Ward 115",
+      "emergency": true
+    },
+    {
+      "name": "Tamil Nadu Government Multi Super Speciality Hospital",
+      "category": "hospital",
+      "lat": 13.069459,
+      "lon": 80.273745,
+      "city": "Ward 62",
+      "emergency": true
+    },
+    {
+      "name": "Rajiv Gandhi Government General Hospital",
+      "category": "hospital",
+      "lat": 13.080608,
+      "lon": 80.277331,
+      "city": "Royapuram",
+      "emergency": true
+    },
+    {
+      "name": "Egmore Eye Hospital",
+      "category": "hospital",
+      "lat": 13.070363,
+      "lon": 80.260095,
+      "city": "Royapuram",
+      "emergency": true
+    },
+    {
+      "name": "Govt Hospital, Alamathi",
+      "category": "hospital",
+      "lat": 13.209768,
+      "lon": 80.112121,
+      "city": "Old Erumaivettipalayam",
+      "emergency": true
+    },
+    {
+      "name": "Chamdhi Netralayam Eye Hospital",
+      "category": "hospital",
+      "lat": 13.208628,
+      "lon": 80.169845,
+      "city": "Padiyanallur",
+      "emergency": true
+    },
+    {
+      "name": "Vanaja Hospital",
+      "category": "hospital",
+      "lat": 13.199039,
+      "lon": 80.176031,
+      "city": "Padiyanallur",
+      "emergency": true
+    },
+    {
+      "name": "Sree Sanjeevi Rayan Hospital",
+      "category": "hospital",
+      "lat": 13.199228,
+      "lon": 80.178616,
+      "city": "Padiyanallur",
+      "emergency": true
+    },
+    {
+      "name": "Md Hussain Hospital",
+      "category": "hospital",
+      "lat": 13.170278,
+      "lon": 80.193567,
+      "city": "Alinjivakkam",
+      "emergency": true
+    },
+    {
+      "name": "Cherish Hospital",
+      "category": "hospital",
+      "lat": 13.129707,
+      "lon": 80.130985,
+      "city": "Thirumullaivoyal",
+      "emergency": true
+    },
+    {
+      "name": "Sir Ivan Stedford Hospital",
+      "category": "hospital",
+      "lat": 13.124793,
+      "lon": 80.143548,
+      "city": "Thirumullaivoyal",
+      "emergency": true
+    },
+    {
+      "name": "Vels Medical College and Hospital",
+      "category": "hospital",
+      "lat": 13.267574,
+      "lon": 80.123276,
+      "city": "Pandikavanoor",
+      "emergency": true
+    },
+    {
+      "name": "Government Hospital Kadhavoor",
+      "category": "hospital",
+      "lat": 13.178305,
+      "lon": 80.061261,
+      "city": "Karalapakkam",
+      "emergency": true
+    },
+    {
+      "name": "Essvee Hospital",
+      "category": "hospital",
+      "lat": 13.123229,
+      "lon": 80.14606,
+      "city": "Thirumullaivoyal",
+      "emergency": true
+    },
+    {
+      "name": "Mahalakshmi Multi-Speciality Hospital",
+      "category": "hospital",
+      "lat": 13.122656,
+      "lon": 80.146935,
+      "city": "Thirumullaivoyal",
+      "emergency": true
+    },
+    {
+      "name": "Dr. Agarwal's Eye Hospital - Ambattur",
+      "category": "hospital",
+      "lat": 13.121875,
+      "lon": 80.147277,
+      "city": "Chennai",
+      "emergency": true
+    },
+    {
+      "name": "Mother's Hospital - General & Laparoscopic center",
+      "category": "hospital",
+      "lat": 13.120958,
+      "lon": 80.149523,
+      "city": "Ambattur",
+      "emergency": true
+    },
+    {
+      "name": "Rakki Hospital",
+      "category": "hospital",
+      "lat": 13.121613,
+      "lon": 80.151225,
+      "city": "Ambattur",
+      "emergency": true
+    },
+    {
+      "name": "Mother's Speciality Hospital",
+      "category": "hospital",
+      "lat": 13.12103,
+      "lon": 80.149841,
+      "city": "Ambattur",
+      "emergency": true
+    },
+    {
+      "name": "St. Anthony's Hospital",
+      "category": "hospital",
+      "lat": 13.161861,
+      "lon": 80.204431,
+      "city": "Madhavaram",
+      "emergency": true
+    },
+    {
+      "name": "Om Shakthi Hospital",
+      "category": "hospital",
+      "lat": 13.118422,
+      "lon": 80.150775,
+      "city": "Ambattur",
+      "emergency": true
+    },
+    {
+      "name": "Dr.Bhats Eye Hospital",
+      "category": "hospital",
+      "lat": 13.11852,
+      "lon": 80.152313,
+      "city": "Ambattur",
+      "emergency": true
+    },
+    {
+      "name": "B.M.Orthopaedic Hospital",
+      "category": "hospital",
+      "lat": 13.11811,
+      "lon": 80.149941,
+      "city": "Ambattur",
+      "emergency": true
+    },
+    {
+      "name": "Government Hospital, Avadi",
+      "category": "hospital",
+      "lat": 13.117337,
+      "lon": 80.097902,
+      "city": "JB Estate",
+      "emergency": true
+    },
+    {
+      "name": "Dr. Agarwal's Eye Hospital",
+      "category": "hospital",
+      "lat": 13.116223,
+      "lon": 80.096725,
+      "city": "Sekkadu",
+      "emergency": true
+    },
+    {
+      "name": "Uma Hospital",
+      "category": "hospital",
+      "lat": 13.13454,
+      "lon": 80.205888,
+      "city": "Madhavaram",
+      "emergency": true
+    },
+    {
+      "name": "Lake View Hospital, Tiruvallur",
+      "category": "hospital",
+      "lat": 13.136821,
+      "lon": 80.208752,
+      "city": "Madhavaram",
+      "emergency": true
+    },
+    {
+      "name": "Shreyas hospital",
+      "category": "hospital",
+      "lat": 13.12667,
+      "lon": 80.201439,
+      "city": "Ambattur",
+      "emergency": true
+    },
+    {
+      "name": "D R J Hospital P. Ltd.",
+      "category": "hospital",
+      "lat": 13.121789,
+      "lon": 80.199636,
+      "city": "Ambattur",
+      "emergency": true
+    },
+    {
+      "name": "Prashanth Superspeciality Hospital Kolathur",
+      "category": "hospital",
+      "lat": 13.140038,
+      "lon": 80.217652,
+      "city": "Madhavaram",
+      "emergency": true
+    },
+    {
+      "name": "Grace Hospital",
+      "category": "hospital",
+      "lat": 13.123283,
+      "lon": 80.059183,
+      "city": "Pattabiram",
+      "emergency": true
+    },
+    {
+      "name": "Retteri Kumaran Hospital",
+      "category": "hospital",
+      "lat": 13.129869,
+      "lon": 80.214109,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "K.H.M. Hospital",
+      "category": "hospital",
+      "lat": 13.129327,
+      "lon": 80.215262,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "B B Hospital",
+      "category": "hospital",
+      "lat": 13.11842,
+      "lon": 80.204346,
+      "city": "Anna Nagar",
+      "emergency": true
+    },
+    {
+      "name": "KCK Hospital",
+      "category": "hospital",
+      "lat": 13.129071,
+      "lon": 80.215909,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "U.S. Hospital",
+      "category": "hospital",
+      "lat": 13.126304,
+      "lon": 80.219266,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "Women And Children Foundation Hospital",
+      "category": "hospital",
+      "lat": 13.118028,
+      "lon": 80.212604,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "Mahalakshmi Clinic",
+      "category": "clinic",
+      "lat": 13.172422,
+      "lon": 80.200226,
+      "city": "Madhavaram",
+      "emergency": true
+    },
+    {
+      "name": "GK Shree Health Clinic",
+      "category": "clinic",
+      "lat": 13.171158,
+      "lon": 80.200063,
+      "city": "Madhavaram",
+      "emergency": true
+    },
+    {
+      "name": "Sri Kannan Clinic",
+      "category": "clinic",
+      "lat": 13.170706,
+      "lon": 80.199551,
+      "city": "Madhavaram",
+      "emergency": true
+    },
+    {
+      "name": "Sri Malar Clinic",
+      "category": "clinic",
+      "lat": 13.162134,
+      "lon": 80.205369,
+      "city": "Madhavaram",
+      "emergency": true
+    },
+    {
+      "name": "Acharya Tulsi Clinic",
+      "category": "clinic",
+      "lat": 13.165174,
+      "lon": 80.209831,
+      "city": "Madhavaram",
+      "emergency": true
+    },
+    {
+      "name": "Dr. Saravana's Ortho Clinic",
+      "category": "clinic",
+      "lat": 13.135805,
+      "lon": 80.209257,
+      "city": "Madhavaram",
+      "emergency": true
+    },
+    {
+      "name": "Dr. Ezhilarasi Clinic",
+      "category": "clinic",
+      "lat": 13.132763,
+      "lon": 80.207333,
+      "city": "Madhavaram",
+      "emergency": true
+    },
+    {
+      "name": "Child Care Clinic",
+      "category": "clinic",
+      "lat": 13.122403,
+      "lon": 80.212394,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "Akshita Speciality Clinic",
+      "category": "clinic",
+      "lat": 13.127749,
+      "lon": 80.216857,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "Dr. Rao's Clinic",
+      "category": "clinic",
+      "lat": 13.129397,
+      "lon": 80.216133,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "Cure Plus Clinic",
+      "category": "clinic",
+      "lat": 13.126015,
+      "lon": 80.219146,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "Annai Eye Clinic",
+      "category": "clinic",
+      "lat": 13.126213,
+      "lon": 80.219771,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "Mohan Clinic",
+      "category": "clinic",
+      "lat": 13.095401,
+      "lon": 80.181424,
+      "city": "Ambattur",
+      "emergency": true
+    },
+    {
+      "name": "G K Clinic",
+      "category": "clinic",
+      "lat": 13.119731,
+      "lon": 80.218505,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "Kottakkal Arya Vaidya Sala Clinic",
+      "category": "clinic",
+      "lat": 13.124433,
+      "lon": 80.22129,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "GR Clinic",
+      "category": "clinic",
+      "lat": 13.122089,
+      "lon": 80.22103,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "Suguna Clinic",
+      "category": "clinic",
+      "lat": 13.094625,
+      "lon": 80.185541,
+      "city": "Chennai",
+      "emergency": true
+    },
+    {
+      "name": "Sugam Ortho Clinic",
+      "category": "clinic",
+      "lat": 13.12251,
+      "lon": 80.222177,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "Sri Jayakala Clinic",
+      "category": "clinic",
+      "lat": 13.167576,
+      "lon": 80.246488,
+      "city": "Madhavaram",
+      "emergency": true
+    },
+    {
+      "name": "Srs Healthcare Clinic",
+      "category": "clinic",
+      "lat": 13.167516,
+      "lon": 80.247696,
+      "city": "Madhavaram",
+      "emergency": true
+    },
+    {
+      "name": "Swami Eye Clinic & Surgi Center",
+      "category": "clinic",
+      "lat": 13.105809,
+      "lon": 80.207788,
+      "city": "Anna Nagar",
+      "emergency": true
+    },
+    {
+      "name": "GK Clinic",
+      "category": "clinic",
+      "lat": 13.105563,
+      "lon": 80.209869,
+      "city": "Anna Nagar",
+      "emergency": true
+    },
+    {
+      "name": "Jaya Eye Clinic",
+      "category": "clinic",
+      "lat": 13.116675,
+      "lon": 80.224138,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "G.R Clinic",
+      "category": "clinic",
+      "lat": 13.120706,
+      "lon": 80.225106,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "Sendoor Clinic",
+      "category": "clinic",
+      "lat": 13.116533,
+      "lon": 80.22505,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "Apollo Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.122792,
+      "lon": 80.15009,
+      "city": "Ambattur",
+      "emergency": false
+    },
+    {
+      "name": "Apollo Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.119694,
+      "lon": 80.151803,
+      "city": "Ambattur",
+      "emergency": false
+    },
+    {
+      "name": "Medplus Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.099955,
+      "lon": 80.156984,
+      "city": "Ambattur",
+      "emergency": false
+    },
+    {
+      "name": "Apollo Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.085003,
+      "lon": 80.174752,
+      "city": "Ambattur",
+      "emergency": false
+    },
+    {
+      "name": "Gurudev Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.10365,
+      "lon": 80.20759,
+      "city": "Anna Nagar",
+      "emergency": false
+    },
+    {
+      "name": "A.R.R. Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.085739,
+      "lon": 80.19259,
+      "city": "Chennai",
+      "emergency": false
+    },
+    {
+      "name": "Sukham Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.08569,
+      "lon": 80.203061,
+      "city": "Anna Nagar",
+      "emergency": false
+    },
+    {
+      "name": "Sathya Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.085242,
+      "lon": 80.199355,
+      "city": "Anna Nagar",
+      "emergency": false
+    },
+    {
+      "name": "BSB Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.072788,
+      "lon": 80.181626,
+      "city": "Valasaravakkam",
+      "emergency": false
+    },
+    {
+      "name": "Apollo Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.090482,
+      "lon": 80.215805,
+      "city": "Anna Nagar",
+      "emergency": false
+    },
+    {
+      "name": "Apollo Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.085407,
+      "lon": 80.212861,
+      "city": "Anna Nagar",
+      "emergency": false
+    },
+    {
+      "name": "Narayanappah Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.084734,
+      "lon": 80.212263,
+      "city": "Anna Nagar",
+      "emergency": false
+    },
+    {
+      "name": "Seven Star Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.072666,
+      "lon": 80.208369,
+      "city": "Kodambakkam",
+      "emergency": false
+    },
+    {
+      "name": "Apollo Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.067751,
+      "lon": 80.205005,
+      "city": "Kodambakkam",
+      "emergency": false
+    },
+    {
+      "name": "S. R. Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.074177,
+      "lon": 80.224358,
+      "city": "Anna Nagar",
+      "emergency": false
+    },
+    {
+      "name": "Geetha Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.057032,
+      "lon": 80.193944,
+      "city": "Kodambakkam",
+      "emergency": false
+    },
+    {
+      "name": "Apollo Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.073942,
+      "lon": 80.228047,
+      "city": "Anna Nagar",
+      "emergency": false
+    },
+    {
+      "name": "The Guest Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.077001,
+      "lon": 80.238726,
+      "city": "Anna Nagar",
+      "emergency": false
+    },
+    {
+      "name": "Daksha Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.072267,
+      "lon": 80.230347,
+      "city": "Anna Nagar",
+      "emergency": false
+    },
+    {
+      "name": "Apollo Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.040183,
+      "lon": 80.192961,
+      "city": "Sector 11",
+      "emergency": false
+    },
+    {
+      "name": "Right Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.102068,
+      "lon": 80.276218,
+      "city": "Royapuram",
+      "emergency": false
+    },
+    {
+      "name": "Apollo Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.06454,
+      "lon": 80.243327,
+      "city": "Teynampet",
+      "emergency": false
+    },
+    {
+      "name": "Mahaveer Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.099873,
+      "lon": 80.280135,
+      "city": "Royapuram",
+      "emergency": false
+    },
+    {
+      "name": "Shaarave Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.09837,
+      "lon": 80.279993,
+      "city": "Royapuram",
+      "emergency": false
+    },
+    {
+      "name": "Apollo Pharmacy",
+      "category": "pharmacy",
+      "lat": 13.046782,
+      "lon": 80.226321,
+      "city": "Kodambakkam",
+      "emergency": false
+    },
+    {
+      "name": "Publich Food Shelter",
+      "category": "shelter",
+      "lat": 13.093517,
+      "lon": 80.15942,
+      "city": "Ambattur",
+      "emergency": true
+    },
+    {
+      "name": "Public Food Shelter",
+      "category": "shelter",
+      "lat": 13.093514,
+      "lon": 80.159411,
+      "city": "Ambattur",
+      "emergency": true
+    },
+    {
+      "name": "Police Outpost",
+      "category": "police",
+      "lat": 13.215617,
+      "lon": 80.169439,
+      "city": "Siruniam",
+      "emergency": true
+    },
+    {
+      "name": "Police Booth",
+      "category": "police",
+      "lat": 13.103772,
+      "lon": 80.058543,
+      "city": "Amudurmedu",
+      "emergency": true
+    },
+    {
+      "name": "Police Booth",
+      "category": "police",
+      "lat": 13.073748,
+      "lon": 80.192342,
+      "city": "Kodambakkam",
+      "emergency": true
+    },
+    {
+      "name": "Police Booth",
+      "category": "police",
+      "lat": 13.065691,
+      "lon": 80.193571,
+      "city": "Kodambakkam",
+      "emergency": true
+    },
+    {
+      "name": "Police Booth",
+      "category": "police",
+      "lat": 13.044732,
+      "lon": 80.186216,
+      "city": "Valasaravakkam",
+      "emergency": true
+    },
+    {
+      "name": "Police Assistance Booth",
+      "category": "police",
+      "lat": 13.069926,
+      "lon": 80.271418,
+      "city": "Ward 62",
+      "emergency": true
+    },
+    {
+      "name": "T-1 Police Station",
+      "category": "police",
+      "lat": 13.13066,
+      "lon": 80.158702,
+      "city": "Ambattur",
+      "emergency": true
+    },
+    {
+      "name": "Ambattur T1 Police Station",
+      "category": "police",
+      "lat": 13.107307,
+      "lon": 80.152554,
+      "city": "Ambattur",
+      "emergency": true
+    },
+    {
+      "name": "T9 Police Station Pattabiram",
+      "category": "police",
+      "lat": 13.122251,
+      "lon": 80.062416,
+      "city": "Pattabiram",
+      "emergency": true
+    },
+    {
+      "name": "J.J Nagar Police Booth (V3)",
+      "category": "police",
+      "lat": 13.087695,
+      "lon": 80.187889,
+      "city": "Chennai, Tamil Nadu",
+      "emergency": true
+    },
+    {
+      "name": "Peravallur Police Station",
+      "category": "police",
+      "lat": 13.11138,
+      "lon": 80.226379,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "T-11 Tiruninravur Police Station",
+      "category": "police",
+      "lat": 13.125114,
+      "lon": 80.028604,
+      "city": "Nemilicheri",
+      "emergency": true
+    },
+    {
+      "name": "K4 Police Station",
+      "category": "police",
+      "lat": 13.092541,
+      "lon": 80.217971,
+      "city": "Anna Nagar",
+      "emergency": true
+    },
+    {
+      "name": "Koyambedu Police Station",
+      "category": "police",
+      "lat": 13.069641,
+      "lon": 80.200459,
+      "city": "Kodambakkam",
+      "emergency": true
+    },
+    {
+      "name": "K11 CMBT Police Station",
+      "category": "police",
+      "lat": 13.068701,
+      "lon": 80.204667,
+      "city": "Kodambakkam",
+      "emergency": true
+    },
+    {
+      "name": "K2 Police Station, Ayanavaram",
+      "category": "police",
+      "lat": 13.093795,
+      "lon": 80.240968,
+      "city": "Anna Nagar",
+      "emergency": true
+    },
+    {
+      "name": "P2 Otteri Police Station",
+      "category": "police",
+      "lat": 13.10033,
+      "lon": 80.251563,
+      "city": "Thiru Vi Ka Nagar",
+      "emergency": true
+    },
+    {
+      "name": "R-5 Virugambakkam Police Station",
+      "category": "police",
+      "lat": 13.057182,
+      "lon": 80.199524,
+      "city": "SBI Colony",
+      "emergency": true
+    },
+    {
+      "name": "Otteri Police Station",
+      "category": "police",
+      "lat": 13.087452,
+      "lon": 80.245879,
+      "city": "kancheepuram",
+      "emergency": true
+    },
+    {
+      "name": "Virugambakkam Police Station",
+      "category": "police",
+      "lat": 13.049112,
+      "lon": 80.199256,
+      "city": "SBI Colony",
+      "emergency": true
+    },
+    {
+      "name": "Fire and Rescue station",
+      "category": "fire_station",
+      "lat": 13.03521,
+      "lon": 80.230725,
+      "city": "Ward 136",
+      "emergency": true
+    },
+    {
+      "name": "Kaveri Supermarket",
+      "category": "grocery",
+      "lat": 13.120082,
+      "lon": 80.149811,
+      "city": "Chennai",
+      "emergency": false
+    },
+    {
+      "name": "Rajan Supermarket",
+      "category": "grocery",
+      "lat": 13.119345,
+      "lon": 80.151605,
+      "city": "Chennai",
+      "emergency": false
+    },
+    {
+      "name": "Grace Supermarket",
+      "category": "grocery",
+      "lat": 13.118993,
+      "lon": 80.153723,
+      "city": "Ambattur",
+      "emergency": false
+    },
+    {
+      "name": "Avadi Supermarket",
+      "category": "grocery",
+      "lat": 13.116596,
+      "lon": 80.102916,
+      "city": "JB Estate",
+      "emergency": false
+    },
+    {
+      "name": "grace supermarket",
+      "category": "grocery",
+      "lat": 13.128695,
+      "lon": 80.201724,
+      "city": "Ambattur",
+      "emergency": false
+    },
+    {
+      "name": "Neo Supermarket",
+      "category": "grocery",
+      "lat": 13.101112,
+      "lon": 80.15701,
+      "city": "Ambattur, Chennai",
+      "emergency": false
+    },
+    {
+      "name": "Prabhuraja supermarket",
+      "category": "grocery",
+      "lat": 13.093213,
+      "lon": 80.189794,
+      "city": "Chennai",
+      "emergency": false
+    },
+    {
+      "name": "Sri Balaji Supermarket",
+      "category": "grocery",
+      "lat": 13.086808,
+      "lon": 80.179481,
+      "city": "Ambattur",
+      "emergency": false
+    },
+    {
+      "name": "Annachi Supermarket",
+      "category": "grocery",
+      "lat": 13.08717,
+      "lon": 80.188155,
+      "city": "Ambattur",
+      "emergency": false
+    },
+    {
+      "name": "Nilgris Supermarket",
+      "category": "grocery",
+      "lat": 13.085416,
+      "lon": 80.199766,
+      "city": "Anna Nagar",
+      "emergency": false
+    },
+    {
+      "name": "Santhosh Supermarket",
+      "category": "grocery",
+      "lat": 13.085378,
+      "lon": 80.206168,
+      "city": "Anna Nagar",
+      "emergency": false
+    },
+    {
+      "name": "Yesesi Supermarket",
+      "category": "grocery",
+      "lat": 13.090137,
+      "lon": 80.217877,
+      "city": "Anna Nagar",
+      "emergency": false
+    },
+    {
+      "name": "Murugan Supermarket",
+      "category": "grocery",
+      "lat": 13.076945,
+      "lon": 80.207187,
+      "city": "Anna Nagar",
+      "emergency": false
+    },
+    {
+      "name": "Grace Supermarket",
+      "category": "grocery",
+      "lat": 13.062916,
+      "lon": 80.213612,
+      "city": "Chennai",
+      "emergency": false
+    },
+    {
+      "name": "Grace Supermarket",
+      "category": "grocery",
+      "lat": 13.046966,
+      "lon": 80.183571,
+      "city": "Valasaravakkam",
+      "emergency": false
+    },
+    {
+      "name": "Grace supermarket",
+      "category": "grocery",
+      "lat": 13.043096,
+      "lon": 80.186212,
+      "city": "Valasaravakkam",
+      "emergency": false
+    },
+    {
+      "name": "Shell Fuel Station",
+      "category": "fuel",
+      "lat": 13.088947,
+      "lon": 80.170196,
+      "city": "Ambattur",
+      "emergency": false
+    },
+    {
+      "name": "HP Fuel Station",
+      "category": "fuel",
+      "lat": 13.087562,
+      "lon": 80.194793,
+      "city": "Ambattur",
+      "emergency": false
+    }
+  ]
+}
