@@ -1,206 +1,134 @@
-# Chandu AI Lab – Portable Offline AI Assistant
-### USB Pendrive Edition  ·  100% Private  ·  No Internet on Target PC
+# CK Labs Nomad
+### Portable 100% Offline AI & Off-Grid Field Intelligence Suite
+**By Chandu AI Lab Works (CK Labs)** · USB Pendrive & Android Edition · Zero Internet · Zero Cloud
 
 ---
 
-## 🎯 How it works
+## Overview
 
-You run **one setup script once** on your own PC (internet needed). It downloads everything — Python, Ollama, and AI models — **directly onto the pendrive**. After that, on **any other Windows PC**, you just plug in the pendrive and double-click `START.bat`. Nothing needs to be installed on the target machine.
+**CK Labs Nomad** is a self-contained, privacy-first, 100% offline AI workspace designed to run directly from a **USB pendrive on any PC** or locally on **Android (Termux / USB OTG)** without cloud APIs, telemetry, or internet connectivity.
 
-```
-YOUR PC (internet needed, once)        OTHER PERSON'S PC (no internet, ever)
-─────────────────────────────          ──────────────────────────────────────
-Run SETUP_ONCE.bat                     Plug in pendrive
-  ↓ Downloads Python 3.11              Double-click START.bat
-  ↓ Downloads Ollama                     ↓ Ollama starts from pendrive
-  ↓ Downloads AI model (gemma3:4b)       ↓ Python starts from pendrive
-  ↓ Installs pip packages                ↓ Browser opens automatically
-Everything stored on pendrive ✓          Use the AI assistant ✓
-```
+Beyond general local chat, Nomad unifies **grounded Document Q&A (Hybrid RAG)**, a **6-phase Offline Tactical Map & GPS Intelligence engine**, **7-language offline translation with neural female speech**, an **Off-Grid Disaster Survival Hub**, **local encrypted memory**, and a **3D real-time Neural Pipeline Graph**.
 
 ---
 
-## 📁 Pendrive Folder Structure (after setup)
+## Key Features
 
-```
-PENDRIVE/
-├── START.bat                   ← ★ Double-click on any Windows PC to start
-├── START.sh                    ←   For Linux / macOS
-├── SETUP_ONCE.bat              ←   Run once on YOUR PC (needs internet)
-├── SETUP_ONCE.sh               ←   Linux/macOS version of setup
-│
-├── app/                        ← Python backend (FastAPI)
-│   ├── launcher.py             ← Main entry: detects HW, starts Ollama, starts UI
-│   ├── main.py                 ← REST API endpoints (/chat /translate /summarize)
-│   ├── llm.py                  ← Streaming inference via Ollama
-│   ├── hw_detect.py            ← CPU/RAM/GPU detection
-│   ├── model_select.py         ← Auto selects best model tier for this PC
-│   └── rag.py                  ← Offline document Q&A (RAG + citations)
-│
-├── templates/
-│   └── index.html              ← Full UI (dark theme, no CDN, no internet)
-│
-├── config/
-│   └── models.json             ← Model catalogue + list of installed models
-│
-├── runtime/                    ← ★ Everything downloaded by SETUP_ONCE.bat
-│   ├── python/                 ← Portable Python 3.11 (no system install needed)
-│   │   ├── python.exe
-│   │   ├── Scripts/pip.exe
-│   │   └── Lib/site-packages/  ← fastapi, uvicorn, numpy, sentence-transformers ...
-│   └── ollama/
-│       └── ollama.exe          ← Ollama binary (no system install needed)
-│
-├── models/
-│   └── ollama/                 ← ★ AI model files (downloaded by SETUP_ONCE.bat)
-│       └── models/             ← Ollama reads from here via OLLAMA_MODELS env var
-│           ├── manifests/      ← Model metadata
-│           └── blobs/          ← Actual model weights (2–9 GB per model)
-│
-├── data/
-│   ├── uploads/                ← Documents uploaded by user for RAG
-│   ├── survival_vault/         ← ★ Preloaded offline emergency & disaster handbooks
-│   ├── bulletin.json           ← Off-grid local community mesh bulletin board
-│   └── last_run.json           ← Hardware/model info from last launch
-└── index_store/                ← RAG vector index (built locally)
-```
+### 1. Local Multi-Model AI & Unified Offline Context Router
+* **Hardware-Aware Auto-Selection (`app/model_select.py`):** Automatically inspects CPU cores/threads, AVX2, RAM, memory pressure, disk space, and GPU VRAM to pick the optimal quantized model (`Q4_K_M` / `Q5_K_M` via Ollama or `llama-server`) and dynamically calculate safe KV-cache context length.
+* **Unified Offline Context Router (`app/context_router.py`):** Automatically grounds chat responses using all local stores — uploaded RAG documents, Survival Vault protocols, Offline Emergency Facilities, SQLite Map Intelligence (waypoints, active hazards, field notes), Saved Research, and Long-Term Memory — with strict anti-hallucination guardrails for live/real-time queries.
+* **Rich Markdown & Export:** Zero-CDN Markdown and code-block rendering, 1-click **Copy**, **Save Code/File**, **Export DOCX**, and optional local Stable Diffusion image generation.
+
+### 2. Hybrid Document Q&A (RAG)
+* **Multi-Format Ingestion (`app/rag.py`):** Supports **PDF** (with OCR fallback via `pytesseract`), **DOCX**, **TXT**, **Markdown**, and **CSV**.
+* **Hybrid Retrieval & Reranking:** Combines dense semantic embeddings (`all-MiniLM-L6-v2` / `multilingual-e5-small` cosine similarity, 70%) with **Okapi BM25** lexical ranking (30%), followed by **bigram phrase overlap** and **query term coverage** reranking with inline `[1]` source citations and side-by-side document comparison.
+
+### 3. 6-Phase Offline Tactical Map & GPS Intelligence
+* **Live GPS Telemetry HUD (`static/map-intelligence.js`):** Real-time Latitude, Longitude, Accuracy, Altitude, Speed, Compass Heading, North-Up/Heading-Up toggle, and 1-click Coordinate Copy.
+* **GPS Track Recorder & GPX Export (`app/map_store.py`):** Record live paths on Leaflet, compute distance/duration/average & max speed, persist to local SQLite (`data/map_store.db`), replay, and export standard **`.gpx`**.
+* **Offline Area POI Manager:** One-time online download of real OpenStreetMap hospitals, clinics, pharmacies, shelters, police, fire stations, drinking water, groceries, and fuel via Photon API into `data/map_poi/emergency_facilities.json` for 100% offline Haversine routing.
+* **Field & Survival Intelligence:** Categorized Waypoint Manager (9 types + **GeoJSON** export), Structured Hazard Zones (Flood, Fire, Road Closure, Landslide, Restricted with severity & radius), Personal Geographic Field Notebook, Route History (with GPX export), and **Grounded Map AI**.
+
+### 4. 7-Language Offline Translation & Neural Voice
+* **7 Supported Languages:** **English**, **Tamil (தமிழ்)**, **Hindi (हिन्दी)**, **Telugu (తెలుగు)**, **Malayalam (മലയാളം)**, **Japanese (日本語)**, and **Mandarin Chinese (中文)**.
+* **Offline Speech-to-Text (`app/voice.py`):** Local **Faster-Whisper (INT8)** with Silero VAD and automatic language detection.
+* **100% Offline Neural Female TTS:**
+  * **Piper VITS ONNX (`models/tts/`):** Natural female neural voices for English (`amy`), Hindi (`priyamvada`), Telugu (`maya`), Malayalam (`meera`), and Mandarin (`huayan`).
+  * **Kokoro ONNX v1.0 (`jf_nezumi` + `pykakasi`):** Expressive 24 kHz Japanese anime female voice running 100% offline.
+  * **Auto-Speak Mode:** Automatically speaks translated output aloud in the target language.
+
+### 5. Off-Grid Disaster & Survival Hub
+* Preloaded offline trauma/first-aid, water purification, foraging, 12V battery/solar, and radio frequency protocols (`data/survival_vault/`).
+* Built-in Water & Calorie Ration Calculator, Solar & Battery Energy Budgeter, 750 Hz Audio + Optical Strobe **SOS Morse Beacon**, and **Local Wi-Fi Mesh Bulletin Board** (`--lan`).
+
+### 6. 3D Neural Pipeline & Architecture Graph
+* Live Server-Sent Events (`app/events.py`) 3D dual-hemisphere neural graph (`static/brain.js`) visualizing real active backend nodes (`Hardware`, `Model loader`, `Task router`, `Memory`, `Embedder`, `Vector index`, `Retriever`, `Survival vault`, `Map Intel`, `Translator`, `Local LLM`, `Output`) with k-NN + BFS animated telemetry pulses and clickable **Node Telemetry Inspector**.
+
+### 7. Security, Privacy & Local Memory
+* **Local Memory (`app/memory.py`):** Conversation persistence, long-term facts, and project memory searchable via **TF-IDF cosine similarity**, with **SHA-256 + Fernet (AES-128-CBC + HMAC)** encrypted export/import.
+* **Privacy Center (`app/security.py`):** Local PIN session lock, audit log, and scoped data wipe.
 
 ---
 
-## 🚨 Off-Grid Disaster & Survival Command Center
+## Quick Start
 
-Chandu AI Lab includes a built-in **Survival Hub** that operates completely offline when telecommunications, internet, and municipal power are down:
-
-1. **Emergency AI Triage Assistant**: Direct, life-saving triage instructions (tourniquets, CPR, shock, burns, hypothermia, ORS formula, and wild edible plant testing).
-2. **Water & Food Ration Calculator**: Computes required drinking, cooking, and sanitation water plus calorie burn based on group size, days, climate, and exertion.
-3. **Solar & Battery Energy Budgeter**: Calculates daily Watt-hours generated, battery autonomy in hours, and net energy balance for laptops, radios, and phones.
-4. **Optical & Audio Morse SOS Beacon**: Plays standard 750Hz audio Morse code beeps and triggers a full-screen white/black optical flashing strobe for emergency signaling.
-5. **Emergency Radio Frequency Directory**: Instant offline guide for Marine VHF Ch 16, Aviation Guard 121.5, Amateur HAM 2m/70cm, CB Ch 9/19, and NOAA weather channels.
-6. **Off-Grid Wi-Fi Mesh Bulletin Board**: Allows any smartphone connected to the laptop's Wi-Fi hotspot to post and read local emergency notes and coordinate supplies without internet.
-7. **Preloaded Survival Vault**: Searchable field manual stored on the USB drive.
-
----
-
-## 🚀 Step-by-Step Setup (Do This Once)
-
-### Step 1 — Run setup on YOUR PC (internet required, one time only)
-
-**Windows:**
-```
-Double-click  SETUP_ONCE.bat
-```
-
-**Linux/macOS:**
+### Windows / Linux / macOS (Desktop & USB Pendrive)
 ```bash
-chmod +x SETUP_ONCE.sh
-./SETUP_ONCE.sh
+# 1. Install Python dependencies
+pip install -r requirements.txt
+
+# 2. (Optional) Download 100% offline female neural TTS voices into models/tts/
+python download_tts_voices.py
+
+# 3. Ensure Ollama is running with at least one local model (e.g. gemma3:latest or qwen3:14b)
+ollama pull gemma3:latest
+
+# 4. Launch CK Labs Nomad
+python app.py
+# Or on Windows USB Pendrive:
+START.bat
 ```
+Open **http://127.0.0.1:8501** in your browser.
 
-The script will:
-1. Download **Python 3.11 embeddable** (no admin rights needed) → `runtime/python/`
-2. Install **pip** into that Python
-3. Install all Python packages (fastapi, uvicorn, sentence-transformers, etc.)
-4. Download **Ollama portable binary** → `runtime/ollama/`
-5. Pull **gemma3:4b** AI model (~2.5 GB) → `models/ollama/`
-6. Optionally pull a second model (mistral, llama3, qwen3:14b)
+### Android (Termux — 100% Offline on Phone)
+```bash
+# One-time setup in Termux (arm64-v8a)
+bash android/termux_setup.sh
 
-> **Estimated download size:** ~3.5 GB minimum (Python + Ollama + gemma3:4b)
-> **Time:** 10–30 minutes depending on internet speed
+# Launch local llama-server + FastAPI UI
+bash android/start_android.sh
 
-### Step 2 — Use on any other Windows PC (no internet needed)
-
+# Fast update from USB pendrive / internal storage
+bash android/sync_from_pendrive.sh /sdcard/minorproject
 ```
-1. Plug in the pendrive
-2. Double-click  START.bat
-3. Browser opens automatically → http://127.0.0.1:8501
-4. Start chatting!
-```
-
-### Step 3 (Optional) — Mobile OTG Setup (Use on Android without a PC)
-
-1. Double-click **`DOWNLOAD_MOBILE_MODELS.bat`** on your PC while online.
-2. It downloads mobile GGUF models into `models/mobile_gguf/` and the Android runner APK into `android/`.
-3. To use on mobile:
-   - Plug the pendrive into your Android phone via Type-C OTG.
-   - Install `android/PocketPal-AI.apk`.
-   - Open the app, select **Load Model** and choose the GGUF file from your pendrive!
-
+Tap Chrome/Edge menu → **Add to Home Screen** to run CK Labs Nomad as a full-screen standalone PWA.
 
 ---
 
-## 🧠 AI Features
+## Project Structure
 
-| Feature | Description |
-|---|---|
-| **Chat** | Multi-turn conversations with memory, code help, reasoning |
-| **Translate** | English ⇄ Tamil — swap button, tone-preserving |
-| **Summarize** | Bullet-point digest of any text, article or notes |
-| **Ask Documents** | Upload TXT/MD/CSV files → ask questions → cited answers |
-| **Export answers** | Save assistant responses or fenced code blocks as files; export responses to DOCX |
-| **Image generation** | Generate and download images through a local AUTOMATIC1111 Stable Diffusion WebUI |
-
-After an assistant response, use **⬇ File** to save its code or text, or **📝 DOCX** to create a Word document. To generate an image, enter an image prompt and select **🎨** beside the composer. Image generation needs AUTOMATIC1111 WebUI running locally with its API enabled (default `http://127.0.0.1:7860`); set `IMAGE_GEN_URL` if it runs on another local address. The chat and document export work without this optional image service.
-
----
-
-## 🔧 Hardware Tier Auto-Select
-
-When you plug in on a new PC, the launcher detects the hardware and automatically picks the best model:
-
-| Tier | RAM | Cores | Model Used |
-|---|---|---|---|
-| **Light** | < 8 GB | < 4 | gemma3:4b (fastest) |
-| **Standard** | 8–16 GB | 4–8 | mistral:latest |
-| **High** | 16+ GB | 8+ | qwen3:14b (best quality) |
-
-The model can also be changed manually from the chip selector in the UI.
-
----
-
-## 📦 Recommended Pendrive
-
-| Spec | Minimum | Recommended |
-|---|---|---|
-| Capacity | 8 GB (gemma3 only) | 32 GB (multiple models) |
-| Speed | USB 3.0 | USB 3.1 Gen 2 |
-| Format | exFAT | exFAT (cross-platform) |
-
-> **Tip:** A fast USB 3.1 drive loads the model significantly faster.
-> Model load time: ~20–90 seconds depending on drive speed.
-
----
-
-## 🌐 Port Reference
-
-| Service | Port | Purpose |
-|---|---|---|
-| Ollama LLM engine | 11434 | Model inference (started from pendrive) |
-| FastAPI backend | 8501 | REST API + serves the UI |
-
----
-
-## 🛠 Advanced Options
-
-```bat
-REM Force a specific model tier
-START.bat --tier small
-
-REM Share with phones on the same Wi-Fi (no internet, just local network)
-START.bat --lan
-
-REM Use a different UI port
-START.bat --port 9000
+```text
+CK_labs-nomad/
+├── app/
+│   ├── main.py              # FastAPI backend, streaming chat, RAG & POI sync endpoints
+│   ├── llm.py               # Ollama / llama-server streaming inference & task tuning
+│   ├── context_router.py    # Unified offline intent & context grounding engine
+│   ├── rag.py               # Hybrid Dense Vector + Okapi BM25 + Reranking RAG
+│   ├── map_store.py         # SQLite geospatial store (tracks, waypoints, hazards, notes, GPX/GeoJSON)
+│   ├── map_routes.py        # Map Intelligence & Area Analysis REST API
+│   ├── hw_detect.py         # Cross-platform CPU, RAM, disk & GPU detection
+│   ├── model_select.py      # VRAM-first hardware-aware model & context selector
+│   ├── voice.py             # Faster-Whisper STT + Piper & Kokoro ONNX offline neural TTS
+│   ├── memory.py            # Local conversations, facts, projects & Fernet encryption
+│   ├── research.py          # Dual-mode Offline Research Vault & optional Live Web Search
+│   ├── security.py          # PIN session lock & local audit log
+│   └── events.py            # Real-time SSE telemetry bus for the 3D Neural Graph
+├── templates/index.html     # Glassmorphism dark UI, Markdown renderer & PWA shell
+├── static/
+│   ├── survival-map.js      # Offline-first Leaflet tactical map & routing
+│   ├── map-intelligence.js  # GPS HUD, track recorder, hazards, waypoints & right panel
+│   ├── brain.js             # 3D Dual-Hemisphere Neural Pipeline Visualizer
+│   └── manifest.json        # Android standalone PWA manifest
+├── android/                 # Termux setup, mobile launcher & pendrive sync scripts
+├── config/models.json       # Model tiers & offline catalog
+├── data/
+│   ├── map_poi/             # Offline emergency facilities database
+│   └── survival_vault/      # Preloaded offline disaster & survival manuals
+├── tests/                   # Pytest unit & integration test suite (29 tests)
+├── download_tts_voices.py   # Offline female Piper neural voice downloader
+└── app.py                   # Quick launcher
 ```
 
 ---
 
-## ❓ Troubleshooting
+## Running Tests
 
-| Problem | Fix |
-|---|---|
-| "Python not found" | Run `SETUP_ONCE.bat` first |
-| "Ollama not reachable" | `START.bat` starts Ollama automatically — wait 10–15 seconds |
-| Model not responding | Check `models/ollama/` has model files; run setup again |
-| Browser not opening | Manually go to `http://127.0.0.1:8501` |
-| Slow first response | Normal — USB drive loads model into RAM (20–90 sec first time) |
-| exFAT permission error (Linux) | Script auto-copies Ollama to `/tmp` — handled automatically |
+```bash
+pytest -v tests/
+```
+Covers hardware detection, model selection across 9 simulated devices, hybrid BM25/RAG, unified context router, SQLite map intelligence + GPX/GeoJSON export, voice TTS, memory encryption, and security endpoints (**29/29 passing**).
+
+---
+
+## License & Credits
+Developed by **Chandu AI Lab Works (CK Labs)**. Built for 100% private, resilient, off-grid AI computing.
