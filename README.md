@@ -1,6 +1,6 @@
 # CK Labs Nomad
 ### Portable 100% Offline AI & Off-Grid Field Intelligence Suite
-**By Chandu AI Lab Works (CK Labs)** · USB Pendrive & Android Edition · Zero Internet · Zero Cloud
+**By [Chandu AI Lab Works (CK Labs)](https://github.com/CHANDRAJIT-KAMALAKKANNAN-CK-LABS)** · USB Pendrive & Android Edition · Zero Internet · Zero Cloud
 
 ---
 
@@ -131,4 +131,4 @@ Covers hardware detection, model selection across 9 simulated devices, hybrid BM
 ---
 
 ## License & Credits
-Developed by **Chandu AI Lab Works (CK Labs)**. Built for 100% private, resilient, off-grid AI computing.
+Developed by **[Chandu AI Lab Works (CK Labs)](https://github.com/CHANDRAJIT-KAMALAKKANNAN-CK-LABS)**. Built for 100% private, resilient, off-grid AI computing.

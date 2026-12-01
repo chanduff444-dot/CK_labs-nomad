@@ -9,7 +9,7 @@
 ---
 
 ## Executive Summary
-**CK Labs Nomad** is a portable, zero-internet AI and field intelligence platform engineered by **Chandu AI Lab Works (CK Labs)**. Unlike cloud-dependent assistants that fail when networks go down or compromise user privacy, Nomad runs its entire intelligence stack locally on consumer laptops (via USB pendrive) and Android smartphones (via Termux / USB OTG).
+**CK Labs Nomad** is a portable, zero-internet AI and field intelligence platform engineered by **[Chandu AI Lab Works (CK Labs)](https://github.com/CHANDRAJIT-KAMALAKKANNAN-CK-LABS)**. Unlike cloud-dependent assistants that fail when networks go down or compromise user privacy, Nomad runs its entire intelligence stack locally on consumer laptops (via USB pendrive) and Android smartphones (via Termux / USB OTG).
 
 ## Problem Statement
 1. **Connectivity Dependence:** Modern AI assistants, maps, and translation apps stop functioning during disasters, remote travel, or air-gapped work.
