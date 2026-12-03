@@ -670,7 +670,7 @@ html, body {
 /* 5-Second Intro Video Splash Screen */
 .intro-splash-overlay {
   position: fixed; inset: 0; z-index: 99999;
-  background: #0a0908;
+  background: #000000;
   display: flex; align-items: center; justify-content: center;
   overflow: hidden;
   opacity: 1;
@@ -680,10 +680,11 @@ html, body {
 .intro-splash-video {
   width: 100%; height: 100%;
   object-fit: cover;
+  background: #000000;
   display: block;
 }
 @media (max-width: 768px) {
-  .intro-splash-video { object-fit: contain; background: #0a0908; }
+  .intro-splash-video { object-fit: contain; background: #000000; }
 }
 .intro-splash-skip {
   position: absolute; right: 24px; bottom: 26px; z-index: 2;
