@@ -667,9 +667,71 @@ html, body {
   .map-tool-btn, .map-layer-btn { padding: 7px 10px; font-size: 12px; }
   .mi-res-grid { grid-template-columns: repeat(3, 1fr); }
 }
+/* 5-Second Intro Video Splash Screen */
+.intro-splash-overlay {
+  position: fixed; inset: 0; z-index: 99999;
+  background: #0a0908;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.6s ease;
+}
+.intro-splash-overlay.fade-out { opacity: 0; pointer-events: none; }
+.intro-splash-video {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.intro-splash-skip {
+  position: absolute; right: 24px; bottom: 26px; z-index: 2;
+  padding: 8px 16px; border-radius: 20px;
+  background: rgba(18, 17, 16, 0.58);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #eae7e2; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: all .15s;
+}
+.intro-splash-skip:hover { background: rgba(217, 119, 87, 0.35); border-color: var(--coral); }
+.intro-splash-bar {
+  position: absolute; left: 0; bottom: 0; height: 3px; width: 0%;
+  background: linear-gradient(90deg, var(--coral), #f59e0b);
+  animation: introProgress 5s linear forwards;
+}
+@keyframes introProgress { from { width: 0%; } to { width: 100%; } }
 </style>
 </head>
 <body>
+<!-- 5-SECOND INTRO VIDEO LOADING SCREEN -->
+<div class="intro-splash-overlay" id="introSplashOverlay">
+  <video class="intro-splash-video" id="introSplashVideo" autoplay muted playsinline preload="auto">
+    <source src="/static/assets/intro_splash.mp4" type="video/mp4">
+  </video>
+  <button class="intro-splash-skip" type="button" onclick="dismissIntroSplash()">Skip ↗</button>
+  <div class="intro-splash-bar"></div>
+</div>
+<script>
+(function(){
+  let dismissed = false;
+  window.dismissIntroSplash = function(){
+    if(dismissed) return;
+    dismissed = true;
+    const ov = document.getElementById("introSplashOverlay");
+    const vid = document.getElementById("introSplashVideo");
+    if(vid){ try{ vid.pause(); }catch(_){} }
+    if(ov){
+      ov.classList.add("fade-out");
+      setTimeout(() => { ov.style.display = "none"; }, 620);
+    }
+  };
+  const vid = document.getElementById("introSplashVideo");
+  if(vid){
+    vid.addEventListener("ended", window.dismissIntroSplash);
+    vid.addEventListener("error", window.dismissIntroSplash);
+    vid.play().catch(() => {});
+  }
+  setTimeout(window.dismissIntroSplash, 5000);
+})();
+</script>
 <div class="app-container">
   <!-- SIDEBAR OVERLAY -->
   <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
