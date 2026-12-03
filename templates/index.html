@@ -728,6 +728,10 @@ html, body {
   };
   const vid = document.getElementById("introSplashVideo");
   if(vid){
+    vid.muted = true;
+    vid.defaultMuted = true;
+    vid.setAttribute("muted", "");
+    vid.setAttribute("playsinline", "");
     vid.addEventListener("ended", window.dismissIntroSplash);
     vid.addEventListener("error", window.dismissIntroSplash);
     vid.play().catch(() => {});
